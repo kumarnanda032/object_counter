@@ -3,3 +3,6 @@ uvicorn[standard]
 python-multipart
 ultralytics
 pillow
+pymongo
+dnspython
+certifi

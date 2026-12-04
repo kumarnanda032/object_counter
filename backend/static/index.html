@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Registration</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#667085;--line:#e3e7ef;--accent:#2f6fed;--danger:#d92d20;--ok:#12805c}
+  @media (prefers-color-scheme: dark){:root{--bg:#0f1420;--card:#171e2e;--text:#e8ecf5;--muted:#93a0b8;--line:#2a3347;--accent:#6b9bff;--danger:#ff6b60;--ok:#4cc79a}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{padding:20px 16px;text-align:center}
+  header h1{margin:0;font-size:1.5rem} header p{margin:4px 0 0;color:var(--muted)}
+  main{max-width:960px;margin:0 auto;padding:0 16px 40px;display:grid;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  h2{margin:0 0 14px;font-size:1.1rem}
+  form{display:grid;gap:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:600px){.row{grid-template-columns:1fr}}
+  label{display:grid;gap:6px;font-size:.85rem;color:var(--muted)}
+  input,button{font:inherit}
+  input{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
+  input:focus{outline:2px solid var(--accent);border-color:transparent}
+  .photo{display:flex;align-items:center;gap:14px}
+  #preview{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line);border:1px solid var(--line)}
+  button{padding:11px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  #msg{min-height:1.2em;font-size:.9rem}
+  .ok{color:var(--ok)} .err{color:var(--danger)}
+  .tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+  .tools input{flex:1;min-width:200px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .s{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;display:grid;gap:4px;justify-items:center}
+  .s img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line)}
+  .s b{font-size:1rem} .s span{color:var(--muted);font-size:.85rem}
+  .tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--line);font-size:.78rem;color:var(--text)}
+  .del{background:transparent;color:var(--danger);padding:4px 8px;font-weight:500;font-size:.8rem}
+  .empty{color:var(--muted);text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Student Registration</h1>
+  <p>Add student details with a profile picture</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Add student</h2>
+    <form id="f">
+      <div class="row">
+        <label>Roll number<input name="rollNumber" required placeholder="e.g. 22A91A0501" autocomplete="off"></label>
+        <label>Name<input name="name" required placeholder="Full name" autocomplete="off"></label>
+      </div>
+      <div class="row">
+        <label>Technology<input name="technology" required placeholder="e.g. Flutter, Java, Python" autocomplete="off"></label>
+        <label>Branch<input name="branch" required list="branches" placeholder="e.g. CSE" autocomplete="off">
+          <datalist id="branches"><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>AIML</option><option>AIDS</option></datalist>
+        </label>
+      </div>
+      <div class="photo">
+        <img id="preview" alt="">
+        <label style="flex:1">Profile picture<input type="file" name="photo" id="photo" accept="image/*" required></label>
+      </div>
+      <div><button id="btn" type="submit">Save student</button></div>
+      <div id="msg"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="tools">
+      <h2 style="margin:0">Students (<span id="count">0</span>)</h2>
+      <input id="q" placeholder="Search by roll, name, technology, branch">
+    </div>
+    <div id="list" class="grid"></div>
+  </section>
+</main>
+
+<script>
+const API = location.protocol === 'file:' ? 'http://localhost:8000' : '';
+const $ = id => document.getElementById(id);
+let students = [];
+
+$('photo').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) { $('preview').removeAttribute('src'); return; }
+  if (f.size > 10 * 1024 * 1024) { setMsg('Image must be under 10 MB', true); e.target.value = ''; return; }
+  $('preview').src = URL.createObjectURL(f);
+});
+
+function setMsg(t, err) { $('msg').textContent = t; $('msg').className = err ? 'err' : 'ok'; }
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('btn').disabled = true; setMsg('Saving...', false);
+  try {
+    const res = await fetch(API + '/students', { method: 'POST', body: new FormData($('f')) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail || 'Failed to save');
+    setMsg('Saved ' + data.rollNumber, false);
+    $('f').reset(); $('preview').removeAttribute('src');
+    load();
+  } catch (err) { setMsg(err.message, true); }
+  finally { $('btn').disabled = false; }
+});
+
+async function load() {
+  try {
+    const res = await fetch(API + '/students');
+    if (!res.ok) throw new Error((await res.json()).detail || 'Cannot load students');
+    students = await res.json();
+    render();
+  } catch (err) { $('list').innerHTML = ''; const d = document.createElement('div'); d.className = 'empty err'; d.textContent = err.message; $('list').appendChild(d); }
+}
+
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const shown = students.filter(s => [s.rollNumber, s.name, s.technology, s.branch].join(' ').toLowerCase().includes(q));
+  $('count').textContent = shown.length;
+  const list = $('list'); list.innerHTML = '';
+  if (!shown.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'No students found'; list.appendChild(d); return; }
+  for (const s of shown) {
+    const c = document.createElement('div'); c.className = 's';
+    const img = document.createElement('img'); img.src = API + s.photoUrl; img.alt = s.name; img.loading = 'lazy';
+    const n = document.createElement('b'); n.textContent = s.name;
+    const r = document.createElement('span'); r.textContent = s.rollNumber;
+    const t = document.createElement('span'); t.textContent = s.technology;
+    const b = document.createElement('span'); b.className = 'tag'; b.textContent = s.branch;
+    const d = document.createElement('button'); d.className = 'del'; d.textContent = 'Delete';
+    d.onclick = async () => {
+      if (!confirm('Delete ' + s.name + ' (' + s.rollNumber + ')?')) return;
+      await fetch(API + '/students/' + encodeURIComponent(s.rollNumber), { method: 'DELETE' });
+      load();
+    };
+    c.append(img, n, r, t, b, d); list.appendChild(c);
+  }
+}
+$('q').addEventListener('input', render);
+load();
+</script>
+</body>
+</html>

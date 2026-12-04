@@ -1,15 +1,27 @@
 import base64
 import io
+import os
 from collections import Counter
 
 from fastapi import FastAPI, File, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageDraw, ImageOps
 from ultralytics import YOLO
+
+from students import router as students_router
 
 app = FastAPI(title="Object Counter API")
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
+)
+
+# Student data API (MongoDB) + web form served at /web/
+app.include_router(students_router)
+app.mount(
+    "/web",
+    StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static"), html=True),
+    name="web",
 )
 
 # Downloads automatically on first run. Use yolov8s.pt / yolov8m.pt for better accuracy.
