@@ -96,7 +96,8 @@ $('f').addEventListener('submit', async e => {
     const res = await fetch(API + '/students', { method: 'POST', body: new FormData($('f')) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || 'Failed to save');
-    setMsg('Saved ' + data.rollNumber, false);
+    if (data.faceDetected === false) setMsg('Saved ' + data.rollNumber + ', but no face was detected in the photo, so face matching will not work for this student. Upload a clearer front-facing photo.', true);
+    else setMsg('Saved ' + data.rollNumber, false);
     $('f').reset(); $('preview').removeAttribute('src');
     load();
   } catch (err) { setMsg(err.message, true); }

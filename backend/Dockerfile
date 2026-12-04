@@ -14,5 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Download face models at build time (falls back to first-use download if this fails)
+RUN python -c "import face_engine; face_engine.download_models()" || true
+
 # Render sets $PORT (default 10000)
 CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-10000}"]
