@@ -3,188 +3,367 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student Registration</title>
+<title>Student Registration — Campus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Radio+Canada+Big:wght@400;500;600&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">
 <style>
-  :root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#667085;--line:#e3e7ef;--accent:#2f6fed;--danger:#d92d20;--ok:#12805c}
-  @media (prefers-color-scheme: dark){:root{--bg:#0f1420;--card:#171e2e;--text:#e8ecf5;--muted:#93a0b8;--line:#2a3347;--accent:#6b9bff;--danger:#ff6b60;--ok:#4cc79a}}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-  header{padding:20px 16px;text-align:center}
-  header h1{margin:0;font-size:1.5rem} header p{margin:4px 0 0;color:var(--muted)}
-  main{max-width:960px;margin:0 auto;padding:0 16px 40px;display:grid;gap:20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-  h2{margin:0 0 14px;font-size:1.1rem}
-  form{display:grid;gap:14px}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:600px){.row{grid-template-columns:1fr}}
-  label{display:grid;gap:6px;font-size:.85rem;color:var(--muted)}
-  input,button{font:inherit}
-  input{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
-  input:focus{outline:2px solid var(--accent);border-color:transparent}
-  .photo{display:flex;align-items:center;gap:14px}
-  #preview{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line);border:1px solid var(--line)}
-  button{padding:11px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
-  button:disabled{opacity:.6;cursor:wait}
-  #msg{min-height:1.2em;font-size:.9rem}
-  .ok{color:var(--ok)} .err{color:var(--danger)}
-  .tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
-  .tools input{flex:1;min-width:200px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-  .s{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;display:grid;gap:4px;justify-items:center}
-  .s img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line);transition:opacity .15s,outline-color .15s;outline:2px solid transparent;outline-offset:2px}
-  .s img:hover{opacity:.85;outline-color:var(--accent)}
-  .s b{font-size:1rem} .s span{color:var(--muted);font-size:.85rem}
-  .tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--line);font-size:.78rem;color:var(--text)}
-  .del{background:transparent;color:var(--danger);padding:4px 8px;font-weight:500;font-size:.8rem}
-  .empty{color:var(--muted);text-align:center;padding:20px}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;margin:0 auto;padding:16px}
-  .top h1{margin:0;font-size:1.35rem} .top p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
-  .out{background:transparent;color:var(--danger);border:1px solid var(--line)}
-  .role{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:600;margin-left:6px;vertical-align:middle;text-transform:uppercase}
-  [hidden]{display:none!important}
-  select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
-  select option{color:#000}
-  .pwbox{position:relative;display:block}
-  .pwbox input{width:100%;padding-right:62px}
-  .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;color:var(--accent);padding:6px 8px;font-size:.8rem;font-weight:600}
-  .wrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.9rem}
-  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-  th{color:var(--muted);font-weight:600;font-size:.8rem}
-  td a{color:var(--accent)}
-  .me{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-  .me img{width:110px;height:110px;border-radius:50%;object-fit:cover;background:var(--line)}
-  .me .info{display:grid;gap:4px}
-  .me .info b{font-size:1.2rem}
-  .stat{display:inline-block;margin-left:8px;font-size:.85rem;color:var(--muted);font-weight:400}
+:root{
+  --primary:#0058BE;--on-primary:#fff;--secondary-container:#B6CCFF;--on-secondary-container:#405682;
+  --error:#BA1A1A;--ok:#12805c;
+  --surface:#F9F9FF;--on-surface:#191B23;--on-surface-variant:#424754;
+  --c-lowest:#fff;--c-low:#F2F3FD;--c:#ECEDF7;--c-high:#E6E7F2;--c-highest:#E1E2EC;
+  --outline:#727785;--outline-variant:#C2C6D6;
+}
+@media (prefers-color-scheme: dark){:root{
+  --primary:#ADC6FF;--on-primary:#002E6A;--secondary-container:#304671;--on-secondary-container:#9FB5E7;
+  --error:#FFB4AB;--ok:#4cc79a;
+  --surface:#10131A;--on-surface:#E1E2EC;--on-surface-variant:#C2C6D6;
+  --c-lowest:#0B0E15;--c-low:#191B23;--c:#1D2027;--c-high:#272A31;--c-highest:#32353C;
+  --outline:#8C909F;--outline-variant:#424754;
+}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--surface);color:var(--on-surface);font:400 14px/20px "Radio Canada Big",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Red Hat Display","Radio Canada Big",sans-serif}
+.material-symbols-outlined{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:20px;line-height:1;display:inline-block;width:1em;height:1em;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;flex-shrink:0;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mono{font-family:"Red Hat Mono",monospace;font-weight:500;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+.muted{color:var(--on-surface-variant)}
+.sm{font-size:12px;line-height:16px;letter-spacing:.1px}
+.lbl{font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:20;background:var(--c-low);border-bottom:1px solid var(--outline-variant)}
+.appbar-in{max-width:80rem;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{width:40px;height:40px;border-radius:8px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo .material-symbols-outlined{font-size:24px}
+.brand h1{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.1px}
+.brand .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;text-transform:capitalize}
+.pill.neutral{background:var(--c-high);color:var(--on-surface-variant);border:1px solid var(--outline-variant)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;border-radius:8px;font:600 14px/20px "Radio Canada Big",sans-serif;letter-spacing:.1px;cursor:pointer;text-decoration:none;transition:background-color .1s ease-out,opacity .1s ease-out,border-color .1s ease-out}
+.btn .material-symbols-outlined{font-size:16px}
+.btn:focus-visible,.link:focus-visible,.tab:focus-visible,.pg button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn-primary{background:var(--primary);color:var(--on-primary);border:0;padding:10px 16px}
+.btn-primary:hover{opacity:.9}.btn-primary:active{opacity:.8}
+.btn-secondary{background:var(--c-high);color:var(--on-surface);border:1px solid var(--outline-variant)}
+.btn-secondary:hover{background:var(--c-highest)}
+.btn:disabled{opacity:.6;cursor:wait}
+.block{width:100%}
+.link{background:none;border:0;padding:0;font:600 11px/16px "Radio Canada Big",sans-serif;letter-spacing:.4px;color:var(--primary);cursor:pointer}
+.link:hover{text-decoration:underline}
+.link.danger{color:var(--error)}
+.link:disabled{opacity:.6;cursor:wait}
+
+/* layout */
+.page{max-width:80rem;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+@media(min-width:1024px){.page.staff{grid-template-columns:5fr 7fr}}
+@media(min-width:1280px){.page.staff{grid-template-columns:4fr 8fr}}
+.stack{display:flex;flex-direction:column;gap:24px;min-width:0}
+.card{background:var(--c-low);border:1px solid var(--outline-variant);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.1px}
+.card-head{display:flex;flex-direction:column;gap:4px}
+.stat{font-family:"Radio Canada Big",sans-serif;font-size:12px;font-weight:400;color:var(--on-surface-variant);margin-left:8px}
+
+/* forms */
+.form{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.form{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span.lbl{color:var(--on-surface-variant)}
+input,select{font:400 14px/20px "Radio Canada Big",sans-serif;width:100%;border-radius:8px;background:var(--c-lowest);border:1px solid var(--outline-variant);padding:8px 12px;color:var(--on-surface);transition:border-color .1s ease-out}
+input.mono-in{font-family:"Red Hat Mono",monospace;font-weight:500;font-size:12px}
+input::placeholder{color:var(--outline)}
+input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);outline:none}
+select option{color:var(--on-surface);background:var(--c-lowest)}
+.pwbox{position:relative;display:flex;align-items:center}
+.pwbox input{padding-right:64px}
+.eye{position:absolute;right:12px;background:none;border:0;cursor:pointer;color:var(--primary);font:600 11px/16px "Radio Canada Big",sans-serif;letter-spacing:.4px}
+.eye:hover{text-decoration:underline}
+.photo{display:flex;align-items:center;gap:16px;padding-top:4px}
+.avatar{width:48px;height:48px;border-radius:9999px;background:var(--c-high);border:1px solid var(--outline-variant);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;color:var(--on-surface-variant)}
+.avatar .material-symbols-outlined{font-size:28px}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.lg{width:64px;height:64px}.avatar.lg .material-symbols-outlined{font-size:32px}
+.avatar.xl{width:104px;height:104px}.avatar.xl .material-symbols-outlined{font-size:56px}
+.filebox{display:flex;align-items:center;gap:8px;border-radius:8px;background:var(--c-lowest);border:1px solid var(--outline-variant);padding:6px 10px;cursor:pointer;transition:border-color .1s ease-out;min-width:0}
+.filebox:hover,.filebox:focus-within{border-color:var(--primary)}
+.filebox .choose{padding:2px 8px;border-radius:4px;background:var(--c-high);font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;flex-shrink:0}
+.filebox .fname{font-size:12px;line-height:16px;color:var(--on-surface-variant);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg{min-height:1.2em;font-size:13px}
+.ok{color:var(--ok)}.err{color:var(--error)}
+.stack-sm{display:flex;flex-direction:column;gap:8px}
+
+/* workspace */
+.workhead{display:flex;flex-direction:column;gap:16px}
+@media(min-width:640px){.workhead{flex-direction:row;align-items:center;justify-content:space-between}}
+.tabs{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:12px;background:var(--c);border:1px solid var(--outline-variant);align-self:flex-start}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;border:0;background:transparent;color:var(--on-surface-variant);font:600 14px/20px "Radio Canada Big",sans-serif;cursor:pointer;transition:background-color .1s ease-out,color .1s ease-out;white-space:nowrap}
+.tab .material-symbols-outlined{font-size:16px}
+.tab:hover{background:var(--c-high);color:var(--on-surface)}
+.tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary)}
+.search{position:relative;display:flex;align-items:center;width:100%}
+@media(min-width:640px){.search{width:20rem}}
+.search .material-symbols-outlined{position:absolute;left:12px;pointer-events:none;color:var(--on-surface-variant);font-size:18px}
+.search input{padding-left:40px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:stretch}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(3,1fr)}}
+.s{height:100%;border-radius:12px;background:var(--c);border:1px solid var(--outline-variant);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:8px;transition:border-color .1s ease-out}
+.s:hover{border-color:var(--primary)}
+.s .top{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.s h3{font:600 16px/24px "Red Hat Display",sans-serif}
+.s .avatar{cursor:pointer;transition:border-color .1s}
+.s .avatar:hover{border-color:var(--primary)}
+.s .foot{width:100%;padding-top:8px;border-top:1px solid var(--outline-variant);display:flex;align-items:center;justify-content:center;gap:16px}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;background:var(--c-high);border:1px solid var(--outline-variant);font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;color:var(--on-surface-variant)}
+.empty{color:var(--on-surface-variant);text-align:center;padding:24px;grid-column:1/-1}
+.pager{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--outline-variant)}
+@media(min-width:640px){.pager{flex-direction:row;align-items:center;justify-content:space-between}}
+.pg{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pg button{padding:6px 12px;border-radius:8px;border:1px solid var(--outline-variant);background:transparent;color:var(--on-surface);font:600 11px/16px "Radio Canada Big",sans-serif;letter-spacing:.4px;cursor:pointer;font-variant-numeric:tabular-nums}
+.pg button:hover:not(:disabled):not([aria-current]){background:var(--c-high)}
+.pg button[aria-current]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.pg button:disabled{background:var(--c);color:var(--on-surface-variant);cursor:not-allowed}
+
+/* tables */
+.tablewrap{width:100%;overflow-x:auto;border-radius:12px;border:1px solid var(--outline-variant);background:var(--c)}
+table{width:100%;border-collapse:collapse;text-align:left}
+thead tr{background:var(--c-high);border-bottom:1px solid var(--outline-variant)}
+th{padding:12px 16px;font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;color:var(--on-surface-variant);white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid var(--outline-variant);white-space:nowrap}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover{background:var(--c-high)}
+.r{text-align:right}
+td a{color:var(--primary)}
+.note{font-size:12px;line-height:16px;color:var(--on-surface-variant)}
+
+/* student profile */
+.me{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.me .info{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.me .info b{font:600 20px/28px "Red Hat Display",sans-serif}
+
+/* login */
+.center{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login{width:100%;max-width:420px;background:var(--c-low);border:1px solid var(--outline-variant);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.login .logo{margin:0 auto}
+.login .head{text-align:center;display:flex;flex-direction:column;gap:4px}
+.login h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.25px}
+.login .tabs{display:grid;grid-template-columns:1fr 1fr;align-self:stretch}
+.login .tab{justify-content:center}
+.switch{text-align:center;font-size:13px;color:var(--on-surface-variant)}
+.switch a{color:var(--primary);cursor:pointer;font-weight:600}
+.switch a:hover{text-decoration:underline}
+.login .msg{text-align:center}
+
+/* attendance toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
+.picker{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.toolbar select,.toolbar input{height:40px}
+.toolbar .btn{height:40px;padding:0 16px}
+.seg{display:inline-flex;align-items:center;gap:2px;height:40px;padding:3px;border-radius:10px;background:var(--c);border:1px solid var(--outline-variant)}
+.seg .tab{height:32px;padding:0 16px;border-radius:7px}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;background:var(--c-high);color:var(--on-surface);border:1px solid var(--outline-variant);cursor:pointer;transition:background-color .1s ease-out}
+.iconbtn:hover{background:var(--c-highest)}
+.iconbtn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.iconbtn .material-symbols-outlined{font-size:20px}
+@media(max-width:640px){.toolbar .picker[style*="auto"]{margin-left:0}}
+
 </style>
 </head>
 <body>
-<div class="top">
-  <div>
-    <h1 id="pageTitle">Dashboard</h1>
-    <p><span id="who"></span><span class="role" id="roleTag"></span></p>
-  </div>
-  <button class="out" id="logout" type="button">Log out</button>
-</div>
-<main>
-  <!-- ================= STUDENT VIEW ================= -->
-  <section class="card" id="stuProfile" hidden>
-    <h2>My profile</h2>
-    <div class="me">
-      <img id="meImg" alt="">
-      <div class="info">
-        <b id="meName"></b>
-        <span id="meRoll"></span>
-        <span id="meTech"></span>
-        <span><span class="tag" id="meBranch"></span></span>
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="brand">
+      <div class="logo"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg></div>
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="meta"><span class="sm muted" id="who"></span><span class="pill" id="roleTag"></span></div>
       </div>
     </div>
-  </section>
-  <section class="card" id="stuAttendance" hidden>
-    <h2>My attendance <span class="stat" id="attCount"></span></h2>
-    <div class="wrap">
-      <table>
-        <thead><tr><th>Date</th><th>Time</th><th>Location</th><th>Accuracy</th></tr></thead>
-        <tbody id="attBody"></tbody>
-      </table>
-    </div>
-    <div id="attEmpty" class="empty" hidden>No attendance marked yet</div>
-  </section>
+    <button class="btn btn-secondary" id="logout" type="button"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>Log out</button>
+  </div>
+</header>
+
+<main class="page" id="page">
+  <!-- ================= STUDENT VIEW ================= -->
+  <div class="stack" id="stuView" hidden>
+    <section class="card">
+      <div class="card-head"><h2>My profile</h2></div>
+      <div class="me">
+        <div class="avatar xl" id="meAvatar"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>
+        <div class="info">
+          <b id="meName"></b>
+          <span class="mono muted" id="meRoll"></span>
+          <span class="sm muted" id="meTech"></span>
+          <span class="badge" id="meBranch" hidden></span>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+        <div class="card-head"><h2>My attendance <span class="stat" id="attCount"></span></h2></div>
+        <div style="display:flex;gap:12px">
+          <label class="field" style="width:9rem"><span class="lbl muted">Month</span><select id="myMonth"></select></label>
+          <label class="field" style="width:7rem"><span class="lbl muted">Year</span><select id="myYear"></select></label>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Date</th><th>Time</th><th>Location</th><th>Accuracy</th></tr></thead>
+          <tbody id="attBody"></tbody>
+        </table>
+      </div>
+      <div id="attEmpty" class="empty" hidden>No attendance marked yet</div>
+    </section>
+  </div>
 
   <!-- ================= STAFF VIEW ================= -->
-  <section class="card" data-staff hidden>
-    <h2>Add student</h2>
-    <form id="f">
-      <div class="row">
-        <label>Roll number<input name="rollNumber" required placeholder="e.g. 22A91A0501" autocomplete="off"></label>
-        <label>Name<input name="name" required placeholder="Full name" autocomplete="off"></label>
+  <aside class="stack" data-staff hidden>
+    <section class="card" aria-labelledby="add-h">
+      <div class="card-head">
+        <h2 id="add-h">Add student</h2>
+        <p class="sm muted">Register an individual student and optional login credential.</p>
       </div>
-      <div class="row">
-        <label>Technology<input name="technology" required placeholder="e.g. Flutter, Java, Python" autocomplete="off"></label>
-        <label>Branch<input name="branch" required list="branches" placeholder="e.g. CSE" autocomplete="off">
+      <form id="f" class="form">
+        <label class="field"><span class="lbl">Roll number</span>
+          <input class="mono-in" name="rollNumber" required placeholder="e.g. 22A91A0501" autocomplete="off"></label>
+        <label class="field"><span class="lbl">Name</span>
+          <input name="name" required placeholder="Full name" autocomplete="off"></label>
+        <label class="field"><span class="lbl">Technology</span>
+          <input name="technology" required placeholder="e.g. Flutter, Java, Python" autocomplete="off"></label>
+        <label class="field"><span class="lbl">Branch</span>
+          <input name="branch" required list="branches" placeholder="e.g. CSE" autocomplete="off">
           <datalist id="branches"><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>AIML</option><option>AIDS</option></datalist>
         </label>
-      </div>
-      <div class="row">
-        <label>Gender
+        <label class="field"><span class="lbl">Gender</span>
           <select name="gender" required>
             <option value="" selected disabled>Select gender</option>
             <option>Male</option><option>Female</option><option>Other</option>
           </select>
         </label>
-        <label>Role
+        <label class="field"><span class="lbl">Role</span>
           <select name="role" id="roleSel" required>
             <option value="student" selected>Student</option>
             <option value="staff">Staff</option>
           </select>
         </label>
-      </div>
-      <div class="row">
-        <label>Password (login, min 6 characters)
+        <label class="field span2"><span class="lbl">Password (login, min 6 characters)</span>
           <span class="pwbox">
             <input name="password" id="pw" type="password" required minlength="6" placeholder="Create a password" autocomplete="new-password">
             <button type="button" class="eye" id="pwEye">Show</button>
           </span>
         </label>
-        <div></div>
-      </div>
-      <div class="photo">
-        <img id="preview" alt="">
-        <label style="flex:1">Profile picture<input type="file" name="photo" id="photo" accept="image/*" required></label>
-      </div>
-      <div><button id="btn" type="submit">Save student</button></div>
-      <div id="msg"></div>
-    </form>
-  </section>
+        <div class="photo span2">
+          <div class="avatar" id="preview"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg></div>
+          <div class="field" style="flex:1">
+            <span class="lbl muted">Profile picture</span>
+            <label class="filebox">
+              <span class="choose">Choose file</span>
+              <span class="fname" id="photoName">No file chosen</span>
+              <input type="file" name="photo" id="photo" accept="image/*" required class="sr-only">
+            </label>
+          </div>
+        </div>
+        <div class="span2 stack-sm">
+          <button id="btn" class="btn btn-primary block" type="submit"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Save student</button>
+          <div id="msg" class="msg" aria-live="polite"></div>
+        </div>
+      </form>
+    </section>
 
-  <section class="card" data-staff hidden>
-    <h2>Bulk upload</h2>
-    <p style="margin:0 0 14px;color:var(--muted);font-size:.9rem">
-      Add many students at once from a CSV file (no photos). After uploading, add each photo with the
-      <b>Add photo</b> button on the student's card below. Max 500 rows. Leave <b>password</b> empty to add a student without a login.
-    </p>
-    <form id="bulkForm">
-      <div class="row">
-        <div><a id="tplLink" href="/students/bulk/template" download="students_bulk_template.csv"><button type="button">Download template</button></a></div>
-        <label>Filled CSV file<input type="file" id="bulkFile" accept=".csv,text/csv" required></label>
+    <section class="card" aria-labelledby="bulk-h">
+      <div class="card-head">
+        <h2 id="bulk-h">Bulk upload</h2>
+        <p class="sm muted">Add many students at once from a CSV file (no photos). After uploading, add each photo with the <b>Add photo</b> button on the student's card. Max 500 rows. Leave <b>password</b> empty to add a student without a login.</p>
       </div>
-      <div><button id="bulkBtn" type="submit">Upload CSV</button></div>
-      <div id="bulkMsg"></div>
-    </form>
-    <div class="wrap" id="bulkResWrap" hidden>
-      <table>
-        <thead><tr><th>Line</th><th>Roll number</th><th>Result</th></tr></thead>
-        <tbody id="bulkBody"></tbody>
-      </table>
+      <form id="bulkForm" class="stack-sm" style="gap:16px">
+        <label class="field"><span class="lbl muted">Select CSV file</span>
+          <span class="filebox">
+            <span class="choose">Choose file</span>
+            <span class="fname" id="bulkName">No file chosen</span>
+            <input type="file" id="bulkFile" accept=".csv,text/csv" required class="sr-only">
+          </span>
+        </label>
+        <div class="stack-sm">
+          <a id="tplLink" class="btn btn-secondary block" href="/students/bulk/template" download="students_bulk_template.csv"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Download template</a>
+          <button id="bulkBtn" class="btn btn-primary block" type="submit"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z"/></svg>Upload CSV</button>
+        </div>
+        <div id="bulkMsg" class="msg" aria-live="polite"></div>
+      </form>
+      <div class="tablewrap" id="bulkResWrap" hidden>
+        <table>
+          <thead><tr><th>Line</th><th>Roll number</th><th>Result</th></tr></thead>
+          <tbody id="bulkBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </aside>
+
+  <section class="card" data-staff hidden style="gap:24px">
+    <div class="workhead">
+      <div class="tabs" role="tablist" aria-label="Directory views">
+        <button class="tab" role="tab" id="tab-students" aria-selected="true" aria-controls="panel-students"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Users (<span id="count">0</span>)</span></button>
+        <button class="tab" role="tab" id="tab-att" aria-selected="false" aria-controls="panel-att" tabindex="-1"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.53 11.06L15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94zM19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg><span>Attendance (<span id="acount">0</span>)</span></button>
+      </div>
+      <label class="search">
+        <span class="sr-only">Search directory</span>
+        <svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="q" type="search" placeholder="Search by roll, name, technology, branch">
+      </label>
     </div>
-  </section>
 
-  <section class="card" data-staff hidden>
-    <div class="tools">
-      <h2 style="margin:0">Students (<span id="count">0</span>)</h2>
-      <input id="q" placeholder="Search by roll, name, technology, branch">
+    <div role="tabpanel" id="panel-students" aria-labelledby="tab-students" class="stack" style="gap:24px">
+      <div id="list" class="grid"></div>
+      <div class="pager">
+        <span class="sm muted" id="stuInfo" style="font-variant-numeric:tabular-nums"></span>
+        <nav class="pg" id="stuPg" aria-label="User pagination"></nav>
+      </div>
     </div>
-    <div id="list" class="grid"></div>
-  </section>
 
-
-  <section class="card" data-staff hidden>
-    <h2>Logins (<span id="ucount">0</span>)</h2>
-    <div class="wrap">
-      <table>
-        <thead><tr><th>Roll number</th><th>Name</th><th>Role</th><th></th></tr></thead>
-        <tbody id="ubody"></tbody>
-      </table>
+    <div role="tabpanel" id="panel-att" aria-labelledby="tab-att" class="stack" style="gap:16px" hidden>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Attendance view">
+          <button type="button" class="tab" id="mode-day" aria-selected="true">Day</button>
+          <button type="button" class="tab" id="mode-month" aria-selected="false">Month</button>
+        </div>
+        <div class="picker">
+          <button type="button" class="iconbtn" id="attPrev" aria-label="Previous" title="Previous"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+          <label class="field" id="dayBox" style="width:11rem"><span class="lbl muted">Date</span><input type="date" id="attDate"></label>
+          <label class="field" id="monBox" style="width:9.5rem" hidden><span class="lbl muted">Month</span><select id="attMonth"></select></label>
+          <label class="field" id="yrBox" style="width:6.5rem" hidden><span class="lbl muted">Year</span><select id="attYear"></select></label>
+          <button type="button" class="iconbtn" id="attNext" aria-label="Next" title="Next"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+        </div>
+        <div class="picker" style="margin-left:auto">
+          <button type="button" class="btn btn-secondary" id="attToday">Today</button>
+          <button type="button" class="iconbtn" id="attRefresh" aria-label="Refresh" title="Refresh"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr id="athead"></tr></thead>
+          <tbody id="atbody"></tbody>
+        </table>
+      </div>
+      <div class="pager" style="border-top:0;padding-top:0">
+        <span class="sm muted" id="attInfo" style="font-variant-numeric:tabular-nums"></span>
+        <nav class="pg" id="attPg" aria-label="Attendance pagination"></nav>
+      </div>
     </div>
   </section>
 </main>
 
 <script>
-const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84'><rect width='84' height='84' fill='%23c9d1e0'/><circle cx='42' cy='32' r='14' fill='%23fff'/><path d='M12 84c0-18 13-28 30-28s30 10 30 28z' fill='%23fff'/></svg>";
 const API = location.protocol === 'file:' ? 'http://localhost:8000' : '';
 const $ = id => document.getElementById(id);
-let students = [];
+const STU_PER_PAGE = 9;
+let students = [], attRows = [], myAtt = [], stuPage = 1, attPage = 1;
+const ATT_PER_PAGE = 10;
 
 // ---------- login guard ----------
 let auth = null;
@@ -203,19 +382,71 @@ async function authFetch(path, opts = {}) {
 }
 const errText = d => (d && typeof d.detail === 'string') ? d.detail : 'Request failed';
 
+// ---------- small UI helpers ----------
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const ICONS = {"school": "M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z", "logout": "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z", "login": "M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z", "person": "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z", "account_circle": "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z", "person_add": "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z", "download": "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z", "upload_file": "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z", "group": "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z", "badge": "M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.75c0-1 2-1.5 3-1.5s3 .5 3 1.5V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z", "event_available": "M16.53 11.06L15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94zM19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z", "search": "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z", "refresh": "M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"};
+function icon(name) {
+  const w = document.createElement('span');
+  w.innerHTML = '<svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + ICONS[name] + '"/></svg>';
+  return w.firstChild;
+}
+// show a photo inside a round avatar box; falls back to a person icon
+function setAvatar(box, src, alt, onFail) {
+  box.textContent = '';
+  if (!src) { box.appendChild(icon('person')); return; }
+  const img = document.createElement('img'); img.alt = alt || ''; img.loading = 'lazy';
+  img.onerror = () => { img.onerror = null; box.textContent = ''; box.appendChild(icon('person')); if (onFail) onFail(); };
+  img.src = src; box.appendChild(img);
+}
+// numbered pager: [Previous] 1 2 3 [Next]
+function renderPager(nav, page, pages, go) {
+  nav.textContent = '';
+  if (pages <= 1) return;
+  const mk = (label, p, opts = {}) => {
+    const b = el('button', '', label); b.type = 'button';
+    if (opts.disabled) b.disabled = true;
+    if (opts.current) b.setAttribute('aria-current', 'page');
+    b.onclick = () => go(p); nav.appendChild(b);
+  };
+  mk('Previous', page - 1, { disabled: page <= 1 });
+  const show = new Set([1, pages, page - 1, page, page + 1]);
+  let last = 0;
+  for (let p = 1; p <= pages; p++) {
+    if (!show.has(p)) continue;
+    if (p - last > 1) nav.appendChild(el('span', 'sm muted', '…'));
+    mk(String(p), p, { current: p === page }); last = p;
+  }
+  mk('Next', page + 1, { disabled: page >= pages });
+}
+
 $('pwEye').onclick = () => {
   $('pw').type = $('pw').type === 'password' ? 'text' : 'password';
   $('pwEye').textContent = $('pw').type === 'password' ? 'Show' : 'Hide';
 };
 
+// ---------- tabs ----------
+function selectTab(which) {
+  for (const k of ['students', 'att']) {
+    const on = k === which;
+    $('tab-' + k).setAttribute('aria-selected', on); $('tab-' + k).tabIndex = on ? 0 : -1;
+    $('panel-' + k).hidden = !on;
+  }
+  if (which === 'att') loadAttendance();
+}
+$('tab-students').onclick = () => selectTab('students');
+$('tab-att').onclick = () => selectTab('att');
+
+// ---------- file pickers ----------
 $('photo').addEventListener('change', e => {
   const f = e.target.files[0];
-  if (!f) { $('preview').removeAttribute('src'); return; }
-  if (f.size > 10 * 1024 * 1024) { setMsg('Image must be under 10 MB', true); e.target.value = ''; return; }
-  $('preview').src = URL.createObjectURL(f);
+  if (!f) { $('photoName').textContent = 'No file chosen'; $('preview').textContent = ''; $('preview').appendChild(icon('account_circle')); return; }
+  if (f.size > 10 * 1024 * 1024) { setMsg('Image must be under 10 MB', true); e.target.value = ''; $('photoName').textContent = 'No file chosen'; return; }
+  $('photoName').textContent = f.name;
+  setAvatar($('preview'), URL.createObjectURL(f), '');
 });
+$('bulkFile').addEventListener('change', e => { $('bulkName').textContent = e.target.files[0] ? e.target.files[0].name : 'No file chosen'; });
 
-function setMsg(t, err) { $('msg').textContent = t; $('msg').className = err ? 'err' : 'ok'; }
+function setMsg(t, err) { $('msg').textContent = t; $('msg').className = 'msg ' + (err ? 'err' : 'ok'); }
 
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
@@ -226,37 +457,47 @@ $('f').addEventListener('submit', async e => {
     if (!res.ok) throw new Error(data.detail || 'Failed to save');
     if (data.faceDetected === false) setMsg('Saved ' + data.rollNumber + ', but no face was detected in the photo, so face matching will not work for this student. Upload a clearer front-facing photo.', true);
     else setMsg('Saved ' + data.rollNumber + (data.loginCreated ? ' (' + data.role + ' login created)' : ''), false);
-    $('f').reset(); $('preview').removeAttribute('src'); $('pw').type = 'password'; $('pwEye').textContent = 'Show';
+    $('f').reset(); $('preview').textContent = ''; $('preview').appendChild(icon('account_circle'));
+    $('photoName').textContent = 'No file chosen'; $('pw').type = 'password'; $('pwEye').textContent = 'Show';
     load();
   } catch (err) { setMsg(err.message, true); }
   finally { $('btn').disabled = false; }
 });
 
+// ---------- staff: students ----------
 async function load() {
   try {
     const res = await fetch(API + '/students');
     if (!res.ok) throw new Error((await res.json()).detail || 'Cannot load students');
     students = await res.json();
     render();
-  } catch (err) { $('list').innerHTML = ''; const d = document.createElement('div'); d.className = 'empty err'; d.textContent = err.message; $('list').appendChild(d); }
+  } catch (err) { $('list').textContent = ''; $('list').appendChild(el('div', 'empty err', err.message)); }
 }
+
+const matches = (arr, q) => arr.join(' ').toLowerCase().includes(q);
 
 function render() {
   const q = $('q').value.trim().toLowerCase();
-  const shown = students.filter(s => [s.rollNumber, s.name, s.technology, s.branch].join(' ').toLowerCase().includes(q));
+  const shown = students.filter(s => matches([s.rollNumber, s.name, s.technology, s.branch], q));
   $('count').textContent = shown.length;
-  const list = $('list'); list.innerHTML = '';
-  if (!shown.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'No students found'; list.appendChild(d); return; }
-  for (const s of shown) {
-    const c = document.createElement('div'); c.className = 's';
-    const img = document.createElement('img'); img.alt = s.name; img.loading = 'lazy';
-    const pb = document.createElement('button'); pb.className = 'del'; pb.textContent = 'Change photo';
+  const pages = Math.max(1, Math.ceil(shown.length / STU_PER_PAGE));
+  if (stuPage > pages) stuPage = pages;
+  const slice = shown.slice((stuPage - 1) * STU_PER_PAGE, stuPage * STU_PER_PAGE);
+  const list = $('list'); list.textContent = '';
+  $('stuInfo').textContent = shown.length ? 'Showing ' + slice.length + ' of ' + shown.length + ' students' : '';
+  renderPager($('stuPg'), stuPage, pages, p => { stuPage = p; render(); });
+  if (!shown.length) { list.appendChild(el('div', 'empty', 'No students found')); return; }
+
+  for (const s of slice) {
+    const c = el('article', 's');
+    const top = el('div', 'top');
+    const av = el('div', 'avatar lg');
+    const pb = el('button', 'link', 'Change photo'); pb.type = 'button';
     const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true;
-    img.onerror = () => { img.onerror = null; pb.textContent = 'Add photo'; img.src = PLACEHOLDER; };
-    img.src = API + s.photoUrl;
+    setAvatar(av, API + s.photoUrl, s.name, () => { pb.textContent = 'Add photo'; });
+    av.title = 'Click to add or change photo';
     pb.onclick = () => pick.click();
-    img.style.cursor = 'pointer'; img.title = 'Click to add or change photo';
-    img.onclick = () => { if (!pb.disabled) pick.click(); };
+    av.onclick = () => { if (!pb.disabled) pick.click(); };
     pick.onchange = async () => {
       const f = pick.files[0]; pick.value = '';
       if (!f) return;
@@ -268,30 +509,30 @@ function render() {
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(errText(data));
         if (data.faceDetected === false) alert('Photo saved, but no face was detected. Face matching will not work until you upload a clearer front-facing photo.');
-        img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
-        img.src = API + s.photoUrl + '?t=' + Date.now();
+        setAvatar(av, API + s.photoUrl + '?t=' + Date.now(), s.name);
         pb.textContent = 'Change photo';
       } catch (err) { alert(err.message); pb.textContent = 'Add photo'; }
       pb.disabled = false;
     };
-    const n = document.createElement('b'); n.textContent = s.name;
-    const r = document.createElement('span'); r.textContent = s.rollNumber;
-    const t = document.createElement('span'); t.textContent = s.technology;
-    const b = document.createElement('span'); b.className = 'tag'; b.textContent = s.branch + (s.gender ? ' • ' + s.gender : '');
-    const d = document.createElement('button'); d.className = 'del'; d.textContent = 'Delete';
+    const head = el('header', ''); head.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px';
+    head.append(el('h3', '', s.name), el('p', 'mono muted', s.rollNumber));
+    top.append(av, head, el('p', 'sm muted', s.technology), el('span', 'badge', s.branch + (s.gender ? ' | ' + s.gender : '')));
+    const foot = el('footer', 'foot');
+    const d = el('button', 'link danger', 'Delete'); d.type = 'button';
     d.onclick = async () => {
       if (!confirm('Delete ' + s.name + ' (' + s.rollNumber + ')?')) return;
       await fetch(API + '/students/' + encodeURIComponent(s.rollNumber), { method: 'DELETE' });
       load();
     };
-    c.append(img, n, r, t, b, pb, pick, d); list.appendChild(c);
+    foot.append(pb, d);
+    c.append(top, foot, pick); list.appendChild(c);
   }
 }
-$('q').addEventListener('input', render);
+$('q').addEventListener('input', () => { stuPage = 1; attPage = 1; render(); renderAttendance(); });
 
 // ---------- staff: bulk upload ----------
 $('tplLink').href = API + '/students/bulk/template';
-function setBulkMsg(t, err) { $('bulkMsg').textContent = t; $('bulkMsg').className = err ? 'err' : 'ok'; }
+function setBulkMsg(t, err) { $('bulkMsg').textContent = t; $('bulkMsg').className = 'msg ' + (err ? 'err' : 'ok'); }
 $('bulkForm').addEventListener('submit', async e => {
   e.preventDefault();
   const f = $('bulkFile').files[0];
@@ -304,51 +545,136 @@ $('bulkForm').addEventListener('submit', async e => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(errText(data));
     setBulkMsg('Added ' + data.added + ' of ' + data.total + (data.failed ? ' (' + data.failed + ' failed, see below)' : ''), data.failed > 0 && data.added === 0);
-    const body = $('bulkBody'); body.innerHTML = '';
+    const body = $('bulkBody'); body.textContent = '';
     for (const r of data.results) {
       const tr = document.createElement('tr');
-      for (const v of [r.line, r.rollNumber || '-', r.message]) {
-        const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
-      }
+      for (const v of [r.line, r.rollNumber || '-', r.message]) tr.appendChild(el('td', '', v));
       tr.lastChild.className = r.status === 'ok' ? 'ok' : 'err';
       body.appendChild(tr);
     }
     $('bulkResWrap').hidden = false;
-    $('bulkForm').reset();
-    load(); loadUsers();
+    $('bulkForm').reset(); $('bulkName').textContent = 'No file chosen';
+    load();
   } catch (err) { setBulkMsg(err.message, true); }
   finally { $('bulkBtn').disabled = false; }
 });
 
-// ---------- staff: logins ----------
-async function loadUsers() {
-  const body = $('ubody'); body.innerHTML = '';
-  try {
-    const res = await authFetch('/auth/users');
-    const users = await res.json();
-    if (!res.ok) throw new Error(errText(users));
-    $('ucount').textContent = users.length;
-    for (const u of users) {
-      const tr = document.createElement('tr');
-      for (const v of [u.rollNumber, u.name, u.role]) {
-        const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
-      }
-      const td = document.createElement('td');
-      if (!(u.role === 'staff' && u.rollNumber === auth.user.rollNumber)) {
-        const d = document.createElement('button'); d.className = 'del'; d.textContent = 'Delete';
-        d.onclick = async () => {
-          if (!confirm('Delete login ' + u.rollNumber + '?')) return;
-          const r = await authFetch('/auth/users/' + encodeURIComponent(u.rollNumber) + '?role=' + u.role, { method: 'DELETE' });
-          if (!r.ok) alert(errText(await r.json().catch(() => ({}))));
-          loadUsers();
-        };
-        td.appendChild(d);
-      } else td.textContent = '(you)';
-      tr.appendChild(td); body.appendChild(tr);
+// ---------- month / year pickers ----------
+const FIRST_YEAR = 2020;   // oldest year shown in the year dropdowns
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fillMonthYear(monSel, yrSel, withAll) {
+  monSel.textContent = ''; yrSel.textContent = '';
+  if (withAll) { const o = el('option', '', 'All months'); o.value = ''; monSel.appendChild(o); }
+  MONTHS.forEach((m, i) => { const o = el('option', '', m); o.value = String(i + 1).padStart(2, '0'); monSel.appendChild(o); });
+  const y = +todayIST().slice(0, 4);
+  for (let v = y; v >= FIRST_YEAR; v--) { const o = el('option', '', String(v)); o.value = String(v); yrSel.appendChild(o); }
+  if (withAll) { const o = el('option', '', 'All years'); o.value = ''; yrSel.insertBefore(o, yrSel.firstChild); yrSel.value = String(y); }
+}
+
+// ---------- staff: attendance by date ----------
+function todayIST() { return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
+let attMode = 'day';
+$('attDate').value = todayIST();
+fillMonthYear($('attMonth'), $('attYear'), false);
+$('attMonth').value = todayIST().slice(5, 7); $('attYear').value = todayIST().slice(0, 4);
+
+function setMode(m) {
+  attMode = m; attPage = 1;
+  $('mode-day').setAttribute('aria-selected', m === 'day'); $('mode-month').setAttribute('aria-selected', m === 'month');
+  $('dayBox').hidden = m !== 'day'; $('monBox').hidden = m !== 'month'; $('yrBox').hidden = m !== 'month';
+  $('attToday').textContent = m === 'day' ? 'Today' : 'This month';
+  loadAttendance();
+}
+$('mode-day').onclick = () => setMode('day');
+$('mode-month').onclick = () => setMode('month');
+$('attDate').addEventListener('change', () => { attPage = 1; loadAttendance(); });
+$('attMonth').addEventListener('change', () => { attPage = 1; loadAttendance(); });
+$('attYear').addEventListener('change', () => { attPage = 1; loadAttendance(); });
+$('attToday').onclick = () => {
+  $('attDate').value = todayIST(); $('attMonth').value = todayIST().slice(5, 7); $('attYear').value = todayIST().slice(0, 4);
+  attPage = 1; loadAttendance();
+};
+$('attRefresh').onclick = () => loadAttendance();
+function shift(dir) {
+  if (attMode === 'day') {
+    const d = new Date(($('attDate').value || todayIST()) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + dir);
+    $('attDate').value = d.toISOString().slice(0, 10);
+  } else {
+    let m = +$('attMonth').value - 1 + dir, y = +$('attYear').value;
+    if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+    if (![...$('attYear').options].some(o => +o.value === y)) {
+      const o = el('option', '', String(y)); o.value = String(y);
+      const before = [...$('attYear').options].find(x => +x.value < y);
+      $('attYear').insertBefore(o, before || null);
     }
+    $('attMonth').value = String(m + 1).padStart(2, '0'); $('attYear').value = String(y);
+  }
+  attPage = 1; loadAttendance();
+}
+$('attPrev').onclick = () => shift(-1);
+$('attNext').onclick = () => shift(1);
+
+async function loadAttendance() {
+  const day = $('attDate').value || todayIST(), mon = $('attYear').value + '-' + $('attMonth').value;
+  const qs = attMode === 'day' ? 'date=' + encodeURIComponent(day) : 'month=' + mon;
+  try {
+    const res = await authFetch('/attendance?' + qs);
+    const data = await res.json();
+    if (!res.ok) throw new Error(errText(data));
+    // also filter here, so the result is right even if the server ignores the filter
+    attRows = data.filter(r => attMode === 'day' ? r.date === day : r.date.startsWith(mon + '-'));
+    renderAttendance();
   } catch (err) {
-    const tr = document.createElement('tr'); const td = document.createElement('td');
-    td.colSpan = 4; td.className = 'err'; td.textContent = err.message; tr.appendChild(td); body.appendChild(tr);
+    const body = $('atbody'); body.textContent = '';
+    const tr = document.createElement('tr'); const td = el('td', 'err', err.message); td.colSpan = 6;
+    tr.appendChild(td); body.appendChild(tr);
+  }
+}
+
+function setHead(cols) {
+  const h = $('athead'); h.textContent = '';
+  for (const c of cols) h.appendChild(el('th', '', c));
+}
+
+function renderAttendance() {
+  const q = $('q').value.trim().toLowerCase();
+  const month = attMode === 'month';
+  let rows = attRows.filter(r => matches([r.rollNumber, r.name, r.technology, r.branch], q));
+  if (month) {   // one row per student: days present + last time marked
+    const by = {};
+    for (const r of rows) {
+      const g = by[r.rollNumber] || (by[r.rollNumber] = { rollNumber: r.rollNumber, name: r.name, branch: r.branch, dates: new Set(), last: r.markedAt });
+      g.dates.add(r.date); if (r.markedAt > g.last) g.last = r.markedAt;
+    }
+    rows = Object.values(by).sort((a, b) => b.dates.size - a.dates.size || a.rollNumber.localeCompare(b.rollNumber));
+    $('acount').textContent = new Set(attRows.map(r => r.rollNumber)).size;
+  } else $('acount').textContent = attRows.length;
+  setHead(month ? ['Roll number', 'Name', 'Branch', 'Days present', 'Last marked'] : ['Roll number', 'Name', 'Branch', 'Time', 'Location', 'Accuracy']);
+  const cols = month ? 5 : 6;
+  const pages = Math.max(1, Math.ceil(rows.length / ATT_PER_PAGE));
+  if (attPage > pages) attPage = pages;
+  const slice = rows.slice((attPage - 1) * ATT_PER_PAGE, attPage * ATT_PER_PAGE);
+  $('attInfo').textContent = rows.length ? 'Showing ' + slice.length + ' of ' + rows.length + (month ? ' students' : ' present') : '';
+  renderPager($('attPg'), attPage, pages, p => { attPage = p; renderAttendance(); });
+  const body = $('atbody'); body.textContent = '';
+  if (!rows.length) {
+    const tr = document.createElement('tr'); const td = el('td', 'muted', 'No attendance marked for this ' + (month ? 'month' : 'date')); td.colSpan = cols; td.style.textAlign = 'center';
+    tr.appendChild(td); body.appendChild(tr); return;
+  }
+  for (const r of slice) {
+    const tr = document.createElement('tr');
+    if (month) {
+      tr.append(el('td', 'mono', r.rollNumber), el('td', '', r.name), el('td', '', r.branch),
+        el('td', '', r.dates.size + (r.dates.size === 1 ? ' day' : ' days')),
+        el('td', '', r.last.slice(0, 10) + ', ' + to12h(r.last)));
+    } else {
+      const loc = document.createElement('td'); const a = el('a', '', r.latitude.toFixed(5) + ', ' + r.longitude.toFixed(5));
+      a.href = 'https://www.openstreetmap.org/?mlat=' + r.latitude + '&mlon=' + r.longitude + '#map=18/' + r.latitude + '/' + r.longitude;
+      a.target = '_blank'; a.rel = 'noopener'; loc.appendChild(a);
+      tr.append(el('td', 'mono', r.rollNumber), el('td', '', r.name), el('td', '', r.branch), el('td', '', to12h(r.markedAt)), loc,
+        el('td', '', r.accuracy == null ? '-' : '±' + r.accuracy.toFixed(1) + ' m'));
+    }
+    body.appendChild(tr);
   }
 }
 
@@ -365,39 +691,46 @@ async function loadStudentView() {
     if (!res.ok) throw new Error(errText(data));
     const s = data.student;
     if (s) {
-      $('meImg').onerror = () => { $('meImg').onerror = null; $('meImg').src = PLACEHOLDER; };
-      $('meImg').src = API + s.photoUrl;
+      setAvatar($('meAvatar'), API + s.photoUrl, s.name);
       $('meName').textContent = s.name;
       $('meRoll').textContent = 'Roll: ' + s.rollNumber;
       $('meTech').textContent = 'Technology: ' + s.technology;
-      $('meBranch').textContent = s.branch + (s.gender ? ' • ' + s.gender : '');
+      $('meBranch').textContent = s.branch + (s.gender ? ' | ' + s.gender : ''); $('meBranch').hidden = false;
     } else {
       $('meName').textContent = auth.user.name;
       $('meRoll').textContent = 'Student record not found';
     }
   } catch (err) { $('meName').textContent = err.message; }
 
-  const body = $('attBody'); body.innerHTML = '';
+  fillMonthYear($('myMonth'), $('myYear'), true);
+  $('myMonth').value = todayIST().slice(5, 7);
+  $('myMonth').onchange = $('myYear').onchange = renderMyAttendance;
   try {
     const res = await authFetch('/auth/me/attendance');
     const rows = await res.json();
     if (!res.ok) throw new Error(errText(rows));
-    $('attCount').textContent = rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' present';
-    $('attEmpty').hidden = rows.length > 0;
-    for (const r of rows) {
-      const tr = document.createElement('tr');
-      const cells = [r.date, to12h(r.markedAt)];
-      for (const v of cells) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
-      const loc = document.createElement('td'); const a = document.createElement('a');
-      a.textContent = r.latitude.toFixed(5) + ', ' + r.longitude.toFixed(5);
-      a.href = 'https://www.openstreetmap.org/?mlat=' + r.latitude + '&mlon=' + r.longitude + '#map=18/' + r.latitude + '/' + r.longitude;
-      a.target = '_blank'; a.rel = 'noopener';
-      loc.appendChild(a); tr.appendChild(loc);
-      const acc = document.createElement('td'); acc.textContent = r.accuracy == null ? '-' : '±' + r.accuracy.toFixed(1) + ' m';
-      tr.appendChild(acc); body.appendChild(tr);
-    }
+    myAtt = rows; renderMyAttendance();
   } catch (err) {
     $('attEmpty').hidden = false; $('attEmpty').textContent = err.message; $('attEmpty').classList.add('err');
+  }
+}
+
+function renderMyAttendance() {
+  const m = $('myMonth').value, y = $('myYear').value;
+  const rows = myAtt.filter(r => (!y || r.date.slice(0, 4) === y) && (!m || r.date.slice(5, 7) === m));
+  const label = (m ? MONTHS[+m - 1] + ' ' : '') + (y || (m ? '' : 'all time'));
+  $('attCount').textContent = rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' present' + (label.trim() ? ' · ' + label.trim() : '');
+  $('attEmpty').className = 'empty'; $('attEmpty').textContent = 'No attendance marked for this period';
+  $('attEmpty').hidden = rows.length > 0;
+  const body = $('attBody'); body.textContent = '';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    tr.append(el('td', 'mono', r.date), el('td', '', to12h(r.markedAt)));
+    const loc = document.createElement('td'); const a = el('a', '', r.latitude.toFixed(5) + ', ' + r.longitude.toFixed(5));
+    a.href = 'https://www.openstreetmap.org/?mlat=' + r.latitude + '&mlon=' + r.longitude + '#map=18/' + r.latitude + '/' + r.longitude;
+    a.target = '_blank'; a.rel = 'noopener'; loc.appendChild(a); tr.appendChild(loc);
+    tr.appendChild(el('td', '', r.accuracy == null ? '-' : '±' + r.accuracy.toFixed(1) + ' m'));
+    body.appendChild(tr);
   }
 }
 
@@ -414,11 +747,12 @@ async function loadStudentView() {
   $('roleTag').textContent = auth.user.role;
   if (auth.user.role === 'staff') {
     $('pageTitle').textContent = 'Student Registration';
+    $('page').classList.add('staff');
     document.querySelectorAll('[data-staff]').forEach(el => el.hidden = false);
-    load(); loadUsers();
+    load(); loadAttendance();
   } else {
     $('pageTitle').textContent = 'My Dashboard';
-    $('stuProfile').hidden = false; $('stuAttendance').hidden = false;
+    $('stuView').hidden = false;
     loadStudentView();
   }
 })();

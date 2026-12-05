@@ -3,112 +3,213 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Login</title>
+<title>Login — Student Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Radio+Canada+Big:wght@400;500;600&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">
 <style>
-  :root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#667085;--line:#e3e7ef;--accent:#2f6fed;--danger:#d92d20;--ok:#12805c}
-  @media (prefers-color-scheme: dark){:root{--bg:#0f1420;--card:#171e2e;--text:#e8ecf5;--muted:#93a0b8;--line:#2a3347;--accent:#6b9bff;--danger:#ff6b60;--ok:#4cc79a}}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-  .card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
-  h1{margin:0 0 4px;font-size:1.4rem;text-align:center}
-  .sub{margin:0 0 20px;color:var(--muted);text-align:center;font-size:.9rem}
-  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:20px}
-  .tab{padding:10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
-  .tab.active{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.15)}
-  form{display:grid;gap:14px}
-  label{display:grid;gap:6px;font-size:.85rem;color:var(--muted)}
-  input,button{font:inherit}
-  input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
-  input:focus{outline:2px solid var(--accent);border-color:transparent}
-  .pw{position:relative}
-  .pw input{padding-right:62px}
-  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--accent);font-size:.8rem;font-weight:600;cursor:pointer;padding:6px 8px}
-  .go{padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
-  .go:disabled{opacity:.6;cursor:wait}
-  #msg{min-height:1.2em;font-size:.9rem;text-align:center}
-  .err{color:var(--danger)} .ok{color:var(--ok)}
-  .switch{margin:16px 0 0;text-align:center;font-size:.9rem;color:var(--muted)}
-  .switch a{color:var(--accent);cursor:pointer;font-weight:600}
-  [hidden]{display:none!important}
+:root{
+  --primary:#0058BE;--on-primary:#fff;--secondary-container:#B6CCFF;--on-secondary-container:#405682;
+  --error:#BA1A1A;--ok:#12805c;
+  --surface:#F9F9FF;--on-surface:#191B23;--on-surface-variant:#424754;
+  --c-lowest:#fff;--c-low:#F2F3FD;--c:#ECEDF7;--c-high:#E6E7F2;--c-highest:#E1E2EC;
+  --outline:#727785;--outline-variant:#C2C6D6;
+}
+@media (prefers-color-scheme: dark){:root{
+  --primary:#ADC6FF;--on-primary:#002E6A;--secondary-container:#304671;--on-secondary-container:#9FB5E7;
+  --error:#FFB4AB;--ok:#4cc79a;
+  --surface:#10131A;--on-surface:#E1E2EC;--on-surface-variant:#C2C6D6;
+  --c-lowest:#0B0E15;--c-low:#191B23;--c:#1D2027;--c-high:#272A31;--c-highest:#32353C;
+  --outline:#8C909F;--outline-variant:#424754;
+}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--surface);color:var(--on-surface);font:400 14px/20px "Radio Canada Big",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Red Hat Display","Radio Canada Big",sans-serif}
+.material-symbols-outlined{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:20px;line-height:1;display:inline-block;width:1em;height:1em;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;flex-shrink:0;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mono{font-family:"Red Hat Mono",monospace;font-weight:500;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+.muted{color:var(--on-surface-variant)}
+.sm{font-size:12px;line-height:16px;letter-spacing:.1px}
+.lbl{font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600}
+
+/* app bar */
+.appbar{position:sticky;top:0;z-index:20;background:var(--c-low);border-bottom:1px solid var(--outline-variant)}
+.appbar-in{max-width:80rem;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.logo{width:40px;height:40px;border-radius:8px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo .material-symbols-outlined{font-size:24px}
+.brand h1{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.1px}
+.brand .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;background:var(--secondary-container);color:var(--on-secondary-container);font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;text-transform:capitalize}
+.pill.neutral{background:var(--c-high);color:var(--on-surface-variant);border:1px solid var(--outline-variant)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;border-radius:8px;font:600 14px/20px "Radio Canada Big",sans-serif;letter-spacing:.1px;cursor:pointer;text-decoration:none;transition:background-color .1s ease-out,opacity .1s ease-out,border-color .1s ease-out}
+.btn .material-symbols-outlined{font-size:16px}
+.btn:focus-visible,.link:focus-visible,.tab:focus-visible,.pg button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn-primary{background:var(--primary);color:var(--on-primary);border:0;padding:10px 16px}
+.btn-primary:hover{opacity:.9}.btn-primary:active{opacity:.8}
+.btn-secondary{background:var(--c-high);color:var(--on-surface);border:1px solid var(--outline-variant)}
+.btn-secondary:hover{background:var(--c-highest)}
+.btn:disabled{opacity:.6;cursor:wait}
+.block{width:100%}
+.link{background:none;border:0;padding:0;font:600 11px/16px "Radio Canada Big",sans-serif;letter-spacing:.4px;color:var(--primary);cursor:pointer}
+.link:hover{text-decoration:underline}
+.link.danger{color:var(--error)}
+.link:disabled{opacity:.6;cursor:wait}
+
+/* layout */
+.page{max-width:80rem;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+@media(min-width:1024px){.page.staff{grid-template-columns:5fr 7fr}}
+@media(min-width:1280px){.page.staff{grid-template-columns:4fr 8fr}}
+.stack{display:flex;flex-direction:column;gap:24px;min-width:0}
+.card{background:var(--c-low);border:1px solid var(--outline-variant);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.1px}
+.card-head{display:flex;flex-direction:column;gap:4px}
+.stat{font-family:"Radio Canada Big",sans-serif;font-size:12px;font-weight:400;color:var(--on-surface-variant);margin-left:8px}
+
+/* forms */
+.form{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.form{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span.lbl{color:var(--on-surface-variant)}
+input,select{font:400 14px/20px "Radio Canada Big",sans-serif;width:100%;border-radius:8px;background:var(--c-lowest);border:1px solid var(--outline-variant);padding:8px 12px;color:var(--on-surface);transition:border-color .1s ease-out}
+input.mono-in{font-family:"Red Hat Mono",monospace;font-weight:500;font-size:12px}
+input::placeholder{color:var(--outline)}
+input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);outline:none}
+select option{color:var(--on-surface);background:var(--c-lowest)}
+.pwbox{position:relative;display:flex;align-items:center}
+.pwbox input{padding-right:64px}
+.eye{position:absolute;right:12px;background:none;border:0;cursor:pointer;color:var(--primary);font:600 11px/16px "Radio Canada Big",sans-serif;letter-spacing:.4px}
+.eye:hover{text-decoration:underline}
+.photo{display:flex;align-items:center;gap:16px;padding-top:4px}
+.avatar{width:48px;height:48px;border-radius:9999px;background:var(--c-high);border:1px solid var(--outline-variant);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;color:var(--on-surface-variant)}
+.avatar .material-symbols-outlined{font-size:28px}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar.lg{width:64px;height:64px}.avatar.lg .material-symbols-outlined{font-size:32px}
+.avatar.xl{width:104px;height:104px}.avatar.xl .material-symbols-outlined{font-size:56px}
+.filebox{display:flex;align-items:center;gap:8px;border-radius:8px;background:var(--c-lowest);border:1px solid var(--outline-variant);padding:6px 10px;cursor:pointer;transition:border-color .1s ease-out;min-width:0}
+.filebox:hover,.filebox:focus-within{border-color:var(--primary)}
+.filebox .choose{padding:2px 8px;border-radius:4px;background:var(--c-high);font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;flex-shrink:0}
+.filebox .fname{font-size:12px;line-height:16px;color:var(--on-surface-variant);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg{min-height:1.2em;font-size:13px}
+.ok{color:var(--ok)}.err{color:var(--error)}
+.stack-sm{display:flex;flex-direction:column;gap:8px}
+
+/* workspace */
+.workhead{display:flex;flex-direction:column;gap:16px}
+@media(min-width:640px){.workhead{flex-direction:row;align-items:center;justify-content:space-between}}
+.tabs{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:12px;background:var(--c);border:1px solid var(--outline-variant);align-self:flex-start}
+.tab{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;border:0;background:transparent;color:var(--on-surface-variant);font:600 14px/20px "Radio Canada Big",sans-serif;cursor:pointer;transition:background-color .1s ease-out,color .1s ease-out;white-space:nowrap}
+.tab .material-symbols-outlined{font-size:16px}
+.tab:hover{background:var(--c-high);color:var(--on-surface)}
+.tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary)}
+.search{position:relative;display:flex;align-items:center;width:100%}
+@media(min-width:640px){.search{width:20rem}}
+.search .material-symbols-outlined{position:absolute;left:12px;pointer-events:none;color:var(--on-surface-variant);font-size:18px}
+.search input{padding-left:40px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:stretch}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(3,1fr)}}
+.s{height:100%;border-radius:12px;background:var(--c);border:1px solid var(--outline-variant);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;gap:8px;transition:border-color .1s ease-out}
+.s:hover{border-color:var(--primary)}
+.s .top{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.s h3{font:600 16px/24px "Red Hat Display",sans-serif}
+.s .avatar{cursor:pointer;transition:border-color .1s}
+.s .avatar:hover{border-color:var(--primary)}
+.s .foot{width:100%;padding-top:8px;border-top:1px solid var(--outline-variant);display:flex;align-items:center;justify-content:center;gap:16px}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:9999px;background:var(--c-high);border:1px solid var(--outline-variant);font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;color:var(--on-surface-variant)}
+.empty{color:var(--on-surface-variant);text-align:center;padding:24px;grid-column:1/-1}
+.pager{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--outline-variant)}
+@media(min-width:640px){.pager{flex-direction:row;align-items:center;justify-content:space-between}}
+.pg{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pg button{padding:6px 12px;border-radius:8px;border:1px solid var(--outline-variant);background:transparent;color:var(--on-surface);font:600 11px/16px "Radio Canada Big",sans-serif;letter-spacing:.4px;cursor:pointer;font-variant-numeric:tabular-nums}
+.pg button:hover:not(:disabled):not([aria-current]){background:var(--c-high)}
+.pg button[aria-current]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.pg button:disabled{background:var(--c);color:var(--on-surface-variant);cursor:not-allowed}
+
+/* tables */
+.tablewrap{width:100%;overflow-x:auto;border-radius:12px;border:1px solid var(--outline-variant);background:var(--c)}
+table{width:100%;border-collapse:collapse;text-align:left}
+thead tr{background:var(--c-high);border-bottom:1px solid var(--outline-variant)}
+th{padding:12px 16px;font-size:11px;line-height:16px;letter-spacing:.4px;font-weight:600;color:var(--on-surface-variant);white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid var(--outline-variant);white-space:nowrap}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover{background:var(--c-high)}
+.r{text-align:right}
+td a{color:var(--primary)}
+.note{font-size:12px;line-height:16px;color:var(--on-surface-variant)}
+
+/* student profile */
+.me{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.me .info{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.me .info b{font:600 20px/28px "Red Hat Display",sans-serif}
+
+/* login */
+.center{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login{width:100%;max-width:420px;background:var(--c-low);border:1px solid var(--outline-variant);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.login .logo{margin:0 auto}
+.login .head{text-align:center;display:flex;flex-direction:column;gap:4px}
+.login h1{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.25px}
+.login .tabs{display:grid;grid-template-columns:1fr 1fr;align-self:stretch}
+.login .tab{justify-content:center}
+.switch{text-align:center;font-size:13px;color:var(--on-surface-variant)}
+.switch a{color:var(--primary);cursor:pointer;font-weight:600}
+.switch a:hover{text-decoration:underline}
+.login .msg{text-align:center}
+
+/* attendance toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px}
+.picker{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.toolbar select,.toolbar input{height:40px}
+.toolbar .btn{height:40px;padding:0 16px}
+.seg{display:inline-flex;align-items:center;gap:2px;height:40px;padding:3px;border-radius:10px;background:var(--c);border:1px solid var(--outline-variant)}
+.seg .tab{height:32px;padding:0 16px;border-radius:7px}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;background:var(--c-high);color:var(--on-surface);border:1px solid var(--outline-variant);cursor:pointer;transition:background-color .1s ease-out}
+.iconbtn:hover{background:var(--c-highest)}
+.iconbtn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.iconbtn .material-symbols-outlined{font-size:20px}
+@media(max-width:640px){.toolbar .picker[style*="auto"]{margin-left:0}}
+
 </style>
 </head>
 <body>
-<div class="card">
-  <h1 id="title">Welcome back</h1>
-  <p class="sub" id="sub">Sign in to continue</p>
-
-  <div class="tabs">
-    <button type="button" class="tab active" data-role="staff">Staff</button>
-    <button type="button" class="tab" data-role="student">Student</button>
+<div class="center">
+<div class="login">
+  <div class="logo"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg></div>
+  <div class="head">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to continue</p>
   </div>
 
-  <form id="loginForm" autocomplete="on">
-    <label>Roll number
-      <input id="rollNumber" name="rollNumber" required autocomplete="username" autocapitalize="characters" placeholder="e.g. 22A91A0501">
+  <form id="loginForm" class="form" style="grid-template-columns:1fr" autocomplete="on">
+    <label class="field"><span class="lbl">Roll number</span>
+      <input id="rollNumber" name="rollNumber" class="mono-in" required autocomplete="username" autocapitalize="characters" placeholder="e.g. 22A91A0501">
     </label>
-    <label>Password
-      <div class="pw">
+    <label class="field"><span class="lbl">Password</span>
+      <span class="pwbox">
         <input id="password" type="password" required autocomplete="current-password">
         <button type="button" class="eye" data-for="password">Show</button>
-      </div>
+      </span>
     </label>
-    <button class="go" id="loginBtn" type="submit">Log in</button>
+    <button class="btn btn-primary block" id="loginBtn" type="submit"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>Log in</button>
   </form>
 
-  <form id="regForm" hidden autocomplete="off">
-    <label>Roll number
-      <input id="regRoll" required placeholder="Same roll number staff registered" autocapitalize="characters">
-    </label>
-    <label>Create password (min 6 characters)
-      <div class="pw">
-        <input id="regPass" type="password" required minlength="6" autocomplete="new-password">
-        <button type="button" class="eye" data-for="regPass">Show</button>
-      </div>
-    </label>
-    <label>Confirm password
-      <input id="regPass2" type="password" required minlength="6" autocomplete="new-password">
-    </label>
-    <button class="go" id="regBtn" type="submit">Create account</button>
-  </form>
-
-  <p id="msg"></p>
-  <p class="switch" id="switchBox" hidden></p>
+  <p id="msg" class="msg" aria-live="polite"></p>
+</div>
 </div>
 
 <script>
 const API = location.protocol === 'file:' ? 'http://localhost:8000' : '';
 const $ = id => document.getElementById(id);
-let role = 'staff';
-let mode = 'login'; // login | register (students only)
 
 // already logged in -> go straight to the dashboard
 try { if (JSON.parse(localStorage.getItem('auth') || 'null')?.token) location.replace('index.html'); } catch (e) {}
 
-function setMsg(t, err) { $('msg').textContent = t || ''; $('msg').className = err ? 'err' : 'ok'; }
-
-function render() {
-  const reg = role === 'student' && mode === 'register';
-  $('loginForm').hidden = reg;
-  $('regForm').hidden = !reg;
-  $('title').textContent = reg ? 'Create student account' : (role === 'staff' ? 'Staff login' : 'Student login');
-  $('sub').textContent = reg ? 'Your roll number must be registered by staff first'
-                             : (role === 'staff' ? 'Manage students and users' : 'View your profile and attendance');
-  const sw = $('switchBox');
-  sw.hidden = role !== 'student';
-  sw.textContent = '';
-  if (role === 'student') {
-    const a = document.createElement('a');
-    a.textContent = reg ? 'Log in' : 'Create account';
-    a.onclick = () => { mode = reg ? 'login' : 'register'; setMsg(''); render(); };
-    sw.append(reg ? 'Already have an account? ' : 'First time here? ', a);
-  }
-}
-
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-  role = b.dataset.role; mode = 'login'; setMsg('');
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === b));
-  render();
-});
+function setMsg(t, err) { $('msg').textContent = t || ''; $('msg').className = 'msg ' + (err ? 'err' : 'ok'); }
 
 document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
   const i = $(b.dataset.for);
@@ -116,11 +217,24 @@ document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
   b.textContent = i.type === 'password' ? 'Show' : 'Hide';
 });
 
-async function post(path, body, btn) {
+const tryLogin = (role, rollNumber, password) => fetch(API + '/auth/login', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ rollNumber, password, role })
+});
+
+// The role is detected automatically: try staff first; if the server says the
+// password belongs to a student account, log in as student instead.
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('loginBtn'), roll = $('rollNumber').value.trim(), pass = $('password').value;
   btn.disabled = true; setMsg('Please wait...');
   try {
-    const res = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const data = await res.json().catch(() => ({}));
+    let res = await tryLogin('staff', roll, pass);
+    let data = await res.json().catch(() => ({}));
+    if (res.status === 403 && typeof data.detail === 'string' && data.detail.startsWith('This is a student')) {
+      res = await tryLogin('student', roll, pass);
+      data = await res.json().catch(() => ({}));
+    }
     if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail
       : (res.status === 422 ? 'Please check the details you entered' : 'Request failed'));
     localStorage.setItem('auth', JSON.stringify(data));
@@ -129,20 +243,7 @@ async function post(path, body, btn) {
     setMsg(err.message === 'Failed to fetch' ? 'Cannot reach the server' : err.message, true);
     btn.disabled = false;
   }
-}
-
-$('loginForm').addEventListener('submit', e => {
-  e.preventDefault();
-  post('/auth/login', { rollNumber: $('rollNumber').value.trim(), password: $('password').value, role }, $('loginBtn'));
 });
-
-$('regForm').addEventListener('submit', e => {
-  e.preventDefault();
-  if ($('regPass').value !== $('regPass2').value) { setMsg('Passwords do not match', true); return; }
-  post('/auth/register', { rollNumber: $('regRoll').value.trim(), password: $('regPass').value }, $('regBtn'));
-});
-
-render();
 </script>
 </body>
 </html>

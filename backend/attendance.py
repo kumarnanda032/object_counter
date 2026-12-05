@@ -4,6 +4,7 @@ POST /attendance/mark  - photo + GPS -> match the face to a registered student a
                          save an attendance record. The photo is NOT stored.
 GET  /attendance       - list records (optionally for one date)
 """
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -147,15 +148,20 @@ def mark_attendance(
 @router.get("")
 def list_attendance(
     date: Optional[str] = Query(None, description="YYYY-MM-DD (IST)"),
+    month: Optional[str] = Query(None, description="YYYY-MM (IST)"),
     roll: Optional[str] = Query(None),
 ):
     query = {}
     if date:
         query["date"] = date
+    elif month:
+        if not re.fullmatch(r"\d{4}-\d{2}", month):
+            raise HTTPException(422, "month must be YYYY-MM")
+        query["date"] = {"$regex": f"^{month}-"}
     if roll:
         query["rollNumber"] = roll.strip().upper()
     try:
-        docs = get_attendance_collection().find(query).sort("markedAt", -1).limit(500)
+        docs = get_attendance_collection().find(query).sort("markedAt", -1).limit(5000 if month else 500)
         return [_record(d) for d in docs]
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
