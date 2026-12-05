@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import numpy as np
-from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
@@ -21,6 +21,13 @@ router = APIRouter(prefix="/attendance", tags=["attendance"])
 MIN_MARGIN = 0.05  # best match must beat the runner-up by this much
 IST = timezone(timedelta(hours=5, minutes=30))  # attendance "day" follows IST
 _indexed = False
+
+
+def _login(authorization: Optional[str] = Header(None)) -> dict:
+    # imported lazily: auth.py imports this module, so a top-level import would be circular
+    from auth import current_user
+
+    return current_user(authorization)
 
 
 def get_attendance_collection():
@@ -60,6 +67,7 @@ def mark_attendance(
     longitude: float = Form(..., ge=-180, le=180),
     accuracy: Optional[float] = Form(None),
     threshold: float = Query(0.45, ge=0.1, le=0.9, description="Min cosine similarity"),
+    user: dict = Depends(_login),
 ):
     data = file.file.read()
     try:
@@ -108,6 +116,10 @@ def mark_attendance(
         raise HTTPException(404, "Could not identify you clearly. Try again facing the camera in good light.")
 
     student = docs[bi]
+    # a student can only mark their OWN attendance (no marking for a friend)
+    if user["role"] == "student" and student["rollNumber"] != user.get("rollNumber"):
+        print(f"[attendance] blocked: {user.get('rollNumber')} matched as {student['rollNumber']}")
+        raise HTTPException(403, "This face does not match your account.")
     now = datetime.now(timezone.utc)
     record = {
         "rollNumber": student["rollNumber"],
@@ -150,6 +162,7 @@ def list_attendance(
     date: Optional[str] = Query(None, description="YYYY-MM-DD (IST)"),
     month: Optional[str] = Query(None, description="YYYY-MM (IST)"),
     roll: Optional[str] = Query(None),
+    user: dict = Depends(_login),
 ):
     query = {}
     if date:
@@ -158,7 +171,10 @@ def list_attendance(
         if not re.fullmatch(r"\d{4}-\d{2}", month):
             raise HTTPException(422, "month must be YYYY-MM")
         query["date"] = {"$regex": f"^{month}-"}
-    if roll:
+    if user["role"] == "student":
+        # students only ever see their own records, whatever `roll` says
+        query["rollNumber"] = user.get("rollNumber") or "__none__"
+    elif roll:
         query["rollNumber"] = roll.strip().upper()
     try:
         docs = get_attendance_collection().find(query).sort("markedAt", -1).limit(5000 if month else 500)

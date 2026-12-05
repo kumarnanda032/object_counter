@@ -243,13 +243,19 @@ def me(user: dict = Depends(current_user)):
 
 
 @router.get("/me/attendance")
-def my_attendance(user: dict = Depends(current_user)):
+def my_attendance(
+    date: Optional[str] = Query(None, description="YYYY-MM-DD (IST)"),
+    user: dict = Depends(current_user),
+):
     if user["role"] != "student" or not user.get("rollNumber"):
         raise HTTPException(403, "Student accounts only")
+    query = {"rollNumber": user["rollNumber"]}
+    if date:
+        query["date"] = date
     try:
         docs = (
             get_attendance_collection()
-            .find({"rollNumber": user["rollNumber"]})
+            .find(query)
             .sort("markedAt", -1)
             .limit(500)
         )
