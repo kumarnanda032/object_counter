@@ -110,3 +110,32 @@ def embedding_from_bytes(data: bytes):
     if len(faces) == 0:
         return None
     return embed(bgr, largest_face(faces)).tolist()
+
+
+# Smallest usable face (width in pixels of the decoded image, which is limited to
+# 1280px). Tiny faces (e.g. a full-body photo) give unreliable embeddings, and
+# unreliable embeddings are what cause one person to be matched as another.
+MIN_FACE_PX_ENROLL = 80
+MIN_FACE_PX_SCAN = 60
+
+
+def analyze_enrollment(data: bytes):
+    """Check a registration photo. Returns (embedding or None, problem or None).
+
+    problem is a message for the user when the photo must be replaced:
+    the face is too small, or there is more than one face."""
+    bgr = decode_image(data)
+    faces = detect_faces(bgr)
+    if len(faces) == 0:
+        return None, None  # saved without face data; the caller warns
+    areas = faces[:, 2] * faces[:, 3]
+    order = np.argsort(-areas)
+    face = faces[order[0]]
+    if float(face[2]) < MIN_FACE_PX_ENROLL:
+        return None, (
+            "The face is too small in this photo. Use a close-up photo of the face "
+            "(head and shoulders), not a full-body picture."
+        )
+    if len(faces) > 1 and float(areas[order[1]]) > 0.5 * float(areas[order[0]]):
+        return None, "More than one face found. Use a photo with only this person."
+    return embed(bgr, face).tolist(), None

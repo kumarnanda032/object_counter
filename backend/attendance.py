@@ -17,6 +17,7 @@ from students import STUDENT, backfill_embeddings, get_collection, public
 
 router = APIRouter(prefix="/attendance", tags=["attendance"])
 
+MIN_MARGIN = 0.05  # best match must beat the runner-up by this much
 IST = timezone(timedelta(hours=5, minutes=30))  # attendance "day" follows IST
 _indexed = False
 
@@ -57,7 +58,7 @@ def mark_attendance(
     latitude: float = Form(..., ge=-90, le=90),
     longitude: float = Form(..., ge=-180, le=180),
     accuracy: Optional[float] = Form(None),
-    threshold: float = Query(0.40, ge=0.1, le=0.9, description="Min cosine similarity"),
+    threshold: float = Query(0.45, ge=0.1, le=0.9, description="Min cosine similarity"),
 ):
     data = file.file.read()
     try:
@@ -73,6 +74,8 @@ def mark_attendance(
 
     # only the largest (closest) face marks attendance
     face = faces[int(np.argmax(faces[:, 2] * faces[:, 3]))]
+    if float(face[2]) < face_engine.MIN_FACE_PX_SCAN:
+        raise HTTPException(422, "Face is too far away. Move closer to the camera.")
     query = face_engine.embed(bgr, face)
 
     try:
@@ -94,9 +97,14 @@ def mark_attendance(
     scores = mat @ query
     bi = int(np.argmax(scores))
     best = float(scores[bi])
+    second = float(np.partition(scores, -2)[-2]) if len(scores) > 1 else -1.0
     if best < threshold:
         print(f"[attendance] unknown face best={best:.3f}")
         raise HTTPException(404, "Face not recognised. Please try again.")
+    if best - second < MIN_MARGIN:
+        # two people look almost equally likely: do not guess, never mark the wrong one
+        print(f"[attendance] ambiguous best={best:.3f} ({docs[bi]['rollNumber']}) second={second:.3f}")
+        raise HTTPException(404, "Could not identify you clearly. Try again facing the camera in good light.")
 
     student = docs[bi]
     now = datetime.now(timezone.utc)

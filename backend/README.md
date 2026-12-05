@@ -35,7 +35,7 @@ Environment variables (set them on Render / in your shell):
 | Variable | Meaning |
 |----------|---------|
 | `JWT_SECRET` | long random string used to sign login tokens (**required in production**) |
-| `STAFF_USERNAME` / `STAFF_PASSWORD` | first staff account, created automatically when no staff exists (default `admin` / `admin123`, change it!) |
+| `STAFF_ROLL_NUMBER` / `STAFF_PASSWORD` | first staff account, created automatically when no staff exists (default `ADMIN` / `admin123`, change it!) |
 
 Students can create their own login on the login page ("Create account") once staff have
 registered their roll number; staff can also create logins from the dashboard.

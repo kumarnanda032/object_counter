@@ -31,7 +31,8 @@
   .tools input{flex:1;min-width:200px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
   .s{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;display:grid;gap:4px;justify-items:center}
-  .s img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line)}
+  .s img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line);transition:opacity .15s,outline-color .15s;outline:2px solid transparent;outline-offset:2px}
+  .s img:hover{opacity:.85;outline-color:var(--accent)}
   .s b{font-size:1rem} .s span{color:var(--muted);font-size:.85rem}
   .tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--line);font-size:.78rem;color:var(--text)}
   .del{background:transparent;color:var(--danger);padding:4px 8px;font-weight:500;font-size:.8rem}
@@ -138,6 +139,28 @@
   </section>
 
   <section class="card" data-staff hidden>
+    <h2>Bulk upload</h2>
+    <p style="margin:0 0 14px;color:var(--muted);font-size:.9rem">
+      Add many students at once from a CSV file (no photos). After uploading, add each photo with the
+      <b>Add photo</b> button on the student's card below. Max 500 rows. Leave <b>password</b> empty to add a student without a login.
+    </p>
+    <form id="bulkForm">
+      <div class="row">
+        <div><a id="tplLink" href="/students/bulk/template" download="students_bulk_template.csv"><button type="button">Download template</button></a></div>
+        <label>Filled CSV file<input type="file" id="bulkFile" accept=".csv,text/csv" required></label>
+      </div>
+      <div><button id="bulkBtn" type="submit">Upload CSV</button></div>
+      <div id="bulkMsg"></div>
+    </form>
+    <div class="wrap" id="bulkResWrap" hidden>
+      <table>
+        <thead><tr><th>Line</th><th>Roll number</th><th>Result</th></tr></thead>
+        <tbody id="bulkBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" data-staff hidden>
     <div class="tools">
       <h2 style="margin:0">Students (<span id="count">0</span>)</h2>
       <input id="q" placeholder="Search by roll, name, technology, branch">
@@ -150,7 +173,7 @@
     <h2>Logins (<span id="ucount">0</span>)</h2>
     <div class="wrap">
       <table>
-        <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Roll number</th><th></th></tr></thead>
+        <thead><tr><th>Roll number</th><th>Name</th><th>Role</th><th></th></tr></thead>
         <tbody id="ubody"></tbody>
       </table>
     </div>
@@ -158,6 +181,7 @@
 </main>
 
 <script>
+const PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84'><rect width='84' height='84' fill='%23c9d1e0'/><circle cx='42' cy='32' r='14' fill='%23fff'/><path d='M12 84c0-18 13-28 30-28s30 10 30 28z' fill='%23fff'/></svg>";
 const API = location.protocol === 'file:' ? 'http://localhost:8000' : '';
 const $ = id => document.getElementById(id);
 let students = [];
@@ -225,7 +249,31 @@ function render() {
   if (!shown.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'No students found'; list.appendChild(d); return; }
   for (const s of shown) {
     const c = document.createElement('div'); c.className = 's';
-    const img = document.createElement('img'); img.src = API + s.photoUrl; img.alt = s.name; img.loading = 'lazy';
+    const img = document.createElement('img'); img.alt = s.name; img.loading = 'lazy';
+    const pb = document.createElement('button'); pb.className = 'del'; pb.textContent = 'Change photo';
+    const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true;
+    img.onerror = () => { img.onerror = null; pb.textContent = 'Add photo'; img.src = PLACEHOLDER; };
+    img.src = API + s.photoUrl;
+    pb.onclick = () => pick.click();
+    img.style.cursor = 'pointer'; img.title = 'Click to add or change photo';
+    img.onclick = () => { if (!pb.disabled) pick.click(); };
+    pick.onchange = async () => {
+      const f = pick.files[0]; pick.value = '';
+      if (!f) return;
+      if (f.size > 10 * 1024 * 1024) { alert('Image must be under 10 MB'); return; }
+      pb.disabled = true; pb.textContent = 'Saving...';
+      try {
+        const fd = new FormData(); fd.append('photo', f);
+        const r = await authFetch('/students/' + encodeURIComponent(s.rollNumber) + '/photo', { method: 'PUT', body: fd });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(errText(data));
+        if (data.faceDetected === false) alert('Photo saved, but no face was detected. Face matching will not work until you upload a clearer front-facing photo.');
+        img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
+        img.src = API + s.photoUrl + '?t=' + Date.now();
+        pb.textContent = 'Change photo';
+      } catch (err) { alert(err.message); pb.textContent = 'Add photo'; }
+      pb.disabled = false;
+    };
     const n = document.createElement('b'); n.textContent = s.name;
     const r = document.createElement('span'); r.textContent = s.rollNumber;
     const t = document.createElement('span'); t.textContent = s.technology;
@@ -236,10 +284,41 @@ function render() {
       await fetch(API + '/students/' + encodeURIComponent(s.rollNumber), { method: 'DELETE' });
       load();
     };
-    c.append(img, n, r, t, b, d); list.appendChild(c);
+    c.append(img, n, r, t, b, pb, pick, d); list.appendChild(c);
   }
 }
 $('q').addEventListener('input', render);
+
+// ---------- staff: bulk upload ----------
+$('tplLink').href = API + '/students/bulk/template';
+function setBulkMsg(t, err) { $('bulkMsg').textContent = t; $('bulkMsg').className = err ? 'err' : 'ok'; }
+$('bulkForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = $('bulkFile').files[0];
+  if (!f) return;
+  $('bulkBtn').disabled = true; $('bulkResWrap').hidden = true;
+  setBulkMsg('Uploading...', false);
+  try {
+    const fd = new FormData(); fd.append('file', f);
+    const res = await authFetch('/students/bulk', { method: 'POST', body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(errText(data));
+    setBulkMsg('Added ' + data.added + ' of ' + data.total + (data.failed ? ' (' + data.failed + ' failed, see below)' : ''), data.failed > 0 && data.added === 0);
+    const body = $('bulkBody'); body.innerHTML = '';
+    for (const r of data.results) {
+      const tr = document.createElement('tr');
+      for (const v of [r.line, r.rollNumber || '-', r.message]) {
+        const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      }
+      tr.lastChild.className = r.status === 'ok' ? 'ok' : 'err';
+      body.appendChild(tr);
+    }
+    $('bulkResWrap').hidden = false;
+    $('bulkForm').reset();
+    load(); loadUsers();
+  } catch (err) { setBulkMsg(err.message, true); }
+  finally { $('bulkBtn').disabled = false; }
+});
 
 // ---------- staff: logins ----------
 async function loadUsers() {
@@ -251,15 +330,15 @@ async function loadUsers() {
     $('ucount').textContent = users.length;
     for (const u of users) {
       const tr = document.createElement('tr');
-      for (const v of [u.username, u.name, u.role, u.rollNumber || '-']) {
+      for (const v of [u.rollNumber, u.name, u.role]) {
         const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
       }
       const td = document.createElement('td');
-      if (!(u.role === 'staff' && u.username === auth.user.username)) {
+      if (!(u.role === 'staff' && u.rollNumber === auth.user.rollNumber)) {
         const d = document.createElement('button'); d.className = 'del'; d.textContent = 'Delete';
         d.onclick = async () => {
-          if (!confirm('Delete login ' + u.username + '?')) return;
-          const r = await authFetch('/auth/users/' + encodeURIComponent(u.username) + '?role=' + u.role, { method: 'DELETE' });
+          if (!confirm('Delete login ' + u.rollNumber + '?')) return;
+          const r = await authFetch('/auth/users/' + encodeURIComponent(u.rollNumber) + '?role=' + u.role, { method: 'DELETE' });
           if (!r.ok) alert(errText(await r.json().catch(() => ({}))));
           loadUsers();
         };
@@ -269,7 +348,7 @@ async function loadUsers() {
     }
   } catch (err) {
     const tr = document.createElement('tr'); const td = document.createElement('td');
-    td.colSpan = 5; td.className = 'err'; td.textContent = err.message; tr.appendChild(td); body.appendChild(tr);
+    td.colSpan = 4; td.className = 'err'; td.textContent = err.message; tr.appendChild(td); body.appendChild(tr);
   }
 }
 
@@ -286,6 +365,7 @@ async function loadStudentView() {
     if (!res.ok) throw new Error(errText(data));
     const s = data.student;
     if (s) {
+      $('meImg').onerror = () => { $('meImg').onerror = null; $('meImg').src = PLACEHOLDER; };
       $('meImg').src = API + s.photoUrl;
       $('meName').textContent = s.name;
       $('meRoll').textContent = 'Roll: ' + s.rollNumber;

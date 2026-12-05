@@ -43,8 +43,8 @@
   </div>
 
   <form id="loginForm" autocomplete="on">
-    <label><span id="userLabel">Username</span>
-      <input id="username" name="username" required autocomplete="username" autocapitalize="off">
+    <label>Roll number
+      <input id="rollNumber" name="rollNumber" required autocomplete="username" autocapitalize="characters" placeholder="e.g. 22A91A0501">
     </label>
     <label>Password
       <div class="pw">
@@ -93,9 +93,6 @@ function render() {
   $('title').textContent = reg ? 'Create student account' : (role === 'staff' ? 'Staff login' : 'Student login');
   $('sub').textContent = reg ? 'Your roll number must be registered by staff first'
                              : (role === 'staff' ? 'Manage students and users' : 'View your profile and attendance');
-  $('userLabel').textContent = role === 'staff' ? 'Username' : 'Roll number';
-  $('username').placeholder = role === 'staff' ? 'e.g. admin' : 'e.g. 22A91A0501';
-  $('username').autocapitalize = role === 'staff' ? 'off' : 'characters';
   const sw = $('switchBox');
   sw.hidden = role !== 'student';
   sw.textContent = '';
@@ -136,7 +133,7 @@ async function post(path, body, btn) {
 
 $('loginForm').addEventListener('submit', e => {
   e.preventDefault();
-  post('/auth/login', { username: $('username').value.trim(), password: $('password').value, role }, $('loginBtn'));
+  post('/auth/login', { rollNumber: $('rollNumber').value.trim(), password: $('password').value, role }, $('loginBtn'));
 });
 
 $('regForm').addEventListener('submit', e => {

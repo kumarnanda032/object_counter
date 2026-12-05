@@ -1,13 +1,13 @@
 """Login / roles for the website.
 
 ONE collection, `users`, holds both staff and students:
-  staff   : { username, name, role: "staff", passwordHash, createdAt }
+  staff   : { rollNumber, name, role: "staff", passwordHash, createdAt }
   student : { role: "student", rollNumber, name, technology, branch, gender, photo,
               embedding, createdAt,
               passwordHash  <- only exists once the student has a login }
-Students log in with their rollNumber (no separate username); staff use their username.
+Everyone (staff and students) logs in with their rollNumber. There is no username.
 
-POST /auth/login           {username, password, role}  -> token + user
+POST /auth/login           {rollNumber, password, role}  -> token + user
 POST /auth/register        {rollNumber, password}      -> student creates own account
 GET  /auth/me              -> current user (+ student profile)
 GET  /auth/me/attendance   -> a student's own attendance records
@@ -15,7 +15,7 @@ GET/POST/DELETE /auth/users[/{ident}?role=]  -> staff only
 
 Environment variables:
   JWT_SECRET       long random string (REQUIRED in production, tokens are signed with it)
-  STAFF_USERNAME   first staff account created when no staff exists (default: admin)
+  STAFF_ROLL_NUMBER first staff account created when no staff exists (default: ADMIN)
   STAFF_PASSWORD   its password                                      (default: admin123)
 """
 import hashlib
@@ -46,7 +46,7 @@ if not _SECRET:
     print("WARNING: JWT_SECRET is not set. Using a random secret, so everyone is "
           "logged out whenever the server restarts. Set JWT_SECRET in production.")
 
-_fails: dict = {}  # "ip|username" -> [timestamps of recent failures]
+_fails: dict = {}  # "ip|rollNumber" -> [timestamps of recent failures]
 MAX_FAILS, WINDOW = 5, 300
 
 
@@ -80,8 +80,6 @@ _DUMMY_HASH = hash_password("not-a-real-password")  # keeps timing similar for u
 
 def user_public(d: dict) -> dict:
     return {
-        # staff -> username, students -> roll number
-        "username": d.get("username") or d.get("rollNumber"),
         "name": d["name"],
         "role": d["role"],
         "rollNumber": d.get("rollNumber"),
@@ -144,26 +142,27 @@ def seed_admin():
         col = users_col()
         if col.count_documents({"role": "staff"}) > 0:
             return
-        username = os.getenv("STAFF_USERNAME", "admin").strip().lower()
+        roll = (os.getenv("STAFF_ROLL_NUMBER") or os.getenv("STAFF_USERNAME")
+                or "ADMIN").strip().upper()
         password = os.getenv("STAFF_PASSWORD", "admin123")
         col.insert_one(
             {
-                "username": username,
+                "rollNumber": roll,
                 "name": "Administrator",
                 "role": "staff",
                 "passwordHash": hash_password(password),
                 "createdAt": datetime.now(timezone.utc),
             }
         )
-        print(f"Created first staff account '{username}'. Change the password / "
-              f"set STAFF_USERNAME and STAFF_PASSWORD env vars.")
+        print(f"Created first staff account '{roll}'. Change the password / "
+              f"set STAFF_ROLL_NUMBER and STAFF_PASSWORD env vars.")
     except Exception as e:  # MongoDB may not be configured yet
         print("seed_admin skipped:", e)
 
 
 # ------------------------------------------------------------------- models
 class LoginIn(BaseModel):
-    username: str
+    rollNumber: str
     password: str
     role: Literal["staff", "student"]
 
@@ -176,25 +175,22 @@ class RegisterIn(BaseModel):
 class UserIn(BaseModel):
     role: Literal["staff", "student"]
     name: str = ""
-    username: Optional[str] = None  # staff only; students use their roll number
-    rollNumber: Optional[str] = None  # students only
+    rollNumber: str
     password: str = Field(min_length=6, max_length=100)
 
 
 # ---------------------------------------------------------------- endpoints
 def _find_login(role: str, ident: str):
-    """Students are looked up by rollNumber, staff by username."""
-    proj = {"photo": 0, "embedding": 0}
-    col = users_col()
-    if role == "student":
-        return col.find_one({"role": "student", "rollNumber": ident.strip().upper()}, proj)
-    return col.find_one({"role": "staff", "username": ident.strip().lower()}, proj)
+    """Both staff and students are looked up by rollNumber."""
+    return users_col().find_one(
+        {"role": role, "rollNumber": ident.strip().upper()}, {"photo": 0, "embedding": 0}
+    )
 
 
 @router.post("/login")
 def login(body: LoginIn, request: Request):
-    ident = body.username.strip()
-    key = f"{request.client.host if request.client else '?'}|{ident.lower()}"
+    ident = body.rollNumber.strip().upper()
+    key = f"{request.client.host if request.client else '?'}|{ident}"
     _check_lock(key)
     other = "staff" if body.role == "student" else "student"
     try:
@@ -209,7 +205,7 @@ def login(body: LoginIn, request: Request):
                     403, f"This is a {other} account. Select '{other.title()}' to log in."
                 )
             _fails.setdefault(key, []).append(time.time())
-            raise HTTPException(401, "Invalid username or password")
+            raise HTTPException(401, "Invalid roll number or password")
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
     _fails.pop(key, None)
@@ -281,10 +277,10 @@ def list_users(_: dict = Depends(require_staff)):
 def create_user(body: UserIn, _: dict = Depends(require_staff)):
     col = users_col()
     try:
+        roll = body.rollNumber.strip().upper()
+        if not roll:
+            raise HTTPException(400, "Roll number is required")
         if body.role == "student":
-            roll = (body.rollNumber or "").strip().upper()
-            if not roll:
-                raise HTTPException(400, "Roll number is required for a student")
             student = col.find_one({**STUDENT, "rollNumber": roll}, {"photo": 0, "embedding": 0})
             if not student:
                 raise HTTPException(404, f"Roll number {roll} is not registered as a student")
@@ -295,12 +291,11 @@ def create_user(body: UserIn, _: dict = Depends(require_staff)):
             )
             return user_public(student)
 
-        username = (body.username or "").strip().lower()
         name = body.name.strip()
-        if not username or not name:
-            raise HTTPException(400, "Username and name are required for staff")
+        if not name:
+            raise HTTPException(400, "Name is required for staff")
         doc = {
-            "username": username,
+            "rollNumber": roll,
             "name": name,
             "role": "staff",
             "passwordHash": hash_password(body.password),
@@ -309,7 +304,7 @@ def create_user(body: UserIn, _: dict = Depends(require_staff)):
         col.insert_one(doc)
         return user_public(doc)
     except DuplicateKeyError:
-        raise HTTPException(409, "That username is already taken")
+        raise HTTPException(409, "That roll number is already taken")
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
 
@@ -321,8 +316,8 @@ def delete_user(
     me: dict = Depends(require_staff),
 ):
     """Staff login -> deleted. Student login -> only the password is removed
-    (the student record, photo and attendance stay). `ident` is the staff
-    username or the student's roll number."""
+    (the student record, photo and attendance stay). `ident` is the
+    person's roll number."""
     try:
         col = users_col()
         doc = _find_login(role, ident)
@@ -336,4 +331,4 @@ def delete_user(
             col.delete_one({"_id": doc["_id"]})
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
-    return {"message": "Deleted", "username": ident, "role": role}
+    return {"message": "Deleted", "rollNumber": ident.strip().upper(), "role": role}
