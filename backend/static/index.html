@@ -174,6 +174,72 @@ td a{color:var(--primary)}
 .iconbtn .material-symbols-outlined{font-size:20px}
 @media(max-width:640px){.toolbar .picker[style*="auto"]{margin-left:0}}
 
+/* ---------- admin: fit-to-screen layout ---------- */
+.topnav{align-self:center;margin-left:8px;margin-right:auto}
+.topnav .tab{padding:8px 14px}
+.page.staff{display:flex;flex-direction:column;align-items:stretch}
+.workspace{overflow:hidden}
+.panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bulkgrid{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);gap:24px;min-width:0}
+.bulkres{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+/* compact student card: photo left, details right, actions below */
+.s{align-items:stretch;text-align:left;padding:12px;gap:8px;justify-content:space-between}
+.s .top{flex-direction:row;align-items:center;gap:12px}
+.s .info{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.s .info>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s .info h3{font-size:15px;line-height:20px}
+.s .foot{justify-content:flex-end;padding-top:6px}
+.s .badge{display:block}
+.workhead .card-head p{margin:0}
+@media(max-width:900px){
+  .appbar-in{flex-wrap:wrap}
+  .topnav{order:3;width:100%;margin:0;overflow-x:auto}
+}
+@media(min-width:768px) and (min-height:560px){
+  body.staff-app{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .staff-app .appbar{position:static;flex:none}
+  .staff-app .appbar-in{padding:10px 24px;max-width:96rem}
+  .staff-app .logo{width:36px;height:36px}
+  .staff-app .brand h1{font-size:18px;line-height:24px}
+  .staff-app .page.staff{flex:1;min-height:0;max-width:96rem;width:100%;padding:16px 24px}
+  .staff-app .workspace{flex:1;min-height:0;padding:16px 20px;gap:12px}
+  .staff-app .workhead{flex:none}
+  .staff-app .panel{flex:1;min-height:0}
+  .staff-app #list{flex:1;min-height:0;overflow:hidden;gap:12px}
+  .staff-app .tablewrap{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden}
+  .staff-app th,.staff-app td{padding:8px 16px}
+  .staff-app .panel>.pager,.staff-app .bulkres>.pager{flex:none;min-height:36px;padding-top:8px}
+  .staff-app .bulkgrid{grid-template-columns:minmax(0,24rem) minmax(0,1fr);flex:1;min-height:0}
+}
+
+/* add student + bulk upload, side by side */
+.addgrid{display:grid;grid-template-columns:1fr;gap:16px;min-width:0}
+.or{display:flex;flex-direction:row;align-items:center;gap:12px;color:var(--on-surface-variant)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--outline-variant)}
+.or span{font:600 11px/16px "Radio Canada Big",sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:4px 10px;border:1px solid var(--outline-variant);border-radius:9999px;background:var(--c-low)}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addgrid .bulkres{flex:1;min-height:0}
+@media(min-width:900px){
+  .addgrid{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:20px}
+  .or{flex-direction:column}
+  .or::before,.or::after{width:1px;height:auto}
+}
+@media(min-width:768px) and (min-height:560px){
+  .staff-app .addgrid{flex:1;min-height:0}
+  .staff-app .addgrid .card{padding:16px 20px;gap:12px;min-height:0;overflow:hidden}
+  .staff-app .addgrid .form{gap:12px}
+  .staff-app .workspace.plain{background:none;border:0;padding:0}
+}
+.workspace.plain{background:none;border:0;padding:0}
+
+/* edit dialog */
+dialog.modal{width:min(34rem,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:0;border:1px solid var(--outline-variant);border-radius:12px;background:var(--c-low);color:var(--on-surface)}
+dialog.modal::backdrop{background:rgba(0,0,0,.55)}
+.modal form{padding:24px;display:flex;flex-direction:column;gap:16px}
+.modal h2{font-size:20px;line-height:28px;font-weight:600}
+.modal input[readonly]{opacity:.7;cursor:not-allowed}
+.modal .actions{display:flex;gap:8px;justify-content:flex-end}
+.modal .actions .btn{min-width:7rem}
 </style>
 </head>
 <body>
@@ -186,6 +252,11 @@ td a{color:var(--primary)}
         <div class="meta"><span class="sm muted" id="who"></span><span class="pill" id="roleTag"></span></div>
       </div>
     </div>
+    <nav class="tabs topnav" role="tablist" aria-label="Admin sections" data-staff hidden>
+      <button class="tab" role="tab" id="tab-students" aria-selected="true" aria-controls="panel-students"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Users (<span id="count">0</span>)</span></button>
+      <button class="tab" role="tab" id="tab-att" aria-selected="false" aria-controls="panel-att" tabindex="-1"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.53 11.06L15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94zM19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg><span>Attendance (<span id="acount">0</span>)</span></button>
+      <button class="tab" role="tab" id="tab-add" aria-selected="false" aria-controls="panel-add" tabindex="-1"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>Enroll students</span></button>
+    </nav>
     <button class="btn btn-secondary" id="logout" type="button"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>Log out</button>
   </div>
 </header>
@@ -224,13 +295,59 @@ td a{color:var(--primary)}
   </div>
 
   <!-- ================= STAFF VIEW ================= -->
-  <aside class="stack" data-staff hidden>
-    <section class="card" aria-labelledby="add-h">
-      <div class="card-head">
-        <h2 id="add-h">Add student</h2>
-        <p class="sm muted">Register an individual student and optional login credential.</p>
+  <section class="card workspace" id="workspace" data-staff hidden>
+    <div class="workhead" id="workhead">
+      <div class="card-head"><h2 id="viewTitle">Users</h2><p class="sm muted" id="viewSub">Browse and manage registered students.</p></div>
+      <label class="search" id="searchBox">
+        <span class="sr-only">Search directory</span>
+        <svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="q" type="search" placeholder="Search by roll, name, technology, branch">
+      </label>
+    </div>
+
+    <div role="tabpanel" id="panel-students" aria-labelledby="tab-students" class="panel">
+      <div id="list" class="grid"></div>
+      <div class="pager">
+        <span class="sm muted" id="stuInfo" style="font-variant-numeric:tabular-nums"></span>
+        <nav class="pg" id="stuPg" aria-label="User pagination"></nav>
       </div>
-      <form id="f" class="form">
+    </div>
+
+    <div role="tabpanel" id="panel-att" aria-labelledby="tab-att" class="panel" hidden>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Attendance view">
+          <button type="button" class="tab" id="mode-day" aria-selected="true">Day</button>
+          <button type="button" class="tab" id="mode-month" aria-selected="false">Month</button>
+        </div>
+        <div class="picker">
+          <button type="button" class="iconbtn" id="attPrev" aria-label="Previous" title="Previous"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+          <label class="field" id="dayBox" style="width:11rem"><span class="lbl muted">Date</span><input type="date" id="attDate"></label>
+          <label class="field" id="monBox" style="width:9.5rem" hidden><span class="lbl muted">Month</span><select id="attMonth"></select></label>
+          <label class="field" id="yrBox" style="width:6.5rem" hidden><span class="lbl muted">Year</span><select id="attYear"></select></label>
+          <button type="button" class="iconbtn" id="attNext" aria-label="Next" title="Next"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+        </div>
+        <div class="picker" style="margin-left:auto">
+          <button type="button" class="btn btn-secondary" id="attToday">Today</button>
+          <button type="button" class="iconbtn" id="attRefresh" aria-label="Refresh" title="Refresh"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+        </div>
+      </div>
+      <div class="tablewrap" id="attWrap">
+        <table>
+          <thead><tr id="athead"></tr></thead>
+          <tbody id="atbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="sm muted" id="attInfo" style="font-variant-numeric:tabular-nums"></span>
+        <nav class="pg" id="attPg" aria-label="Attendance pagination"></nav>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-add" aria-labelledby="tab-add" class="panel" hidden>
+      <div class="addgrid">
+        <section class="card" aria-labelledby="add-h">
+          <div class="card-head"><h2 id="add-h">Single student</h2><p class="sm muted">Register an individual student and optional login credential.</p></div>
+          <form id="f" class="form" style="align-content:start">
         <label class="field"><span class="lbl">Roll number</span>
           <input class="mono-in" name="rollNumber" required placeholder="e.g. 22A91A0501" autocomplete="off"></label>
         <label class="field"><span class="lbl">Name</span>
@@ -275,93 +392,74 @@ td a{color:var(--primary)}
           <div id="msg" class="msg" aria-live="polite"></div>
         </div>
       </form>
-    </section>
-
-    <section class="card" aria-labelledby="bulk-h">
-      <div class="card-head">
-        <h2 id="bulk-h">Bulk upload</h2>
-        <p class="sm muted">Add many students at once from a CSV file (no photos). After uploading, add each photo with the <b>Add photo</b> button on the student's card. Max 500 rows. Leave <b>password</b> empty to add a student without a login.</p>
-      </div>
-      <form id="bulkForm" class="stack-sm" style="gap:16px">
-        <label class="field"><span class="lbl muted">Select CSV file</span>
-          <span class="filebox">
-            <span class="choose">Choose file</span>
-            <span class="fname" id="bulkName">No file chosen</span>
-            <input type="file" id="bulkFile" accept=".csv,text/csv" required class="sr-only">
-          </span>
-        </label>
-        <div class="stack-sm">
-          <a id="tplLink" class="btn btn-secondary block" href="/students/bulk/template" download="students_bulk_template.csv"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Download template</a>
-          <button id="bulkBtn" class="btn btn-primary block" type="submit"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z"/></svg>Upload CSV</button>
+        </section>
+        <div class="or" role="separator" aria-label="or"><span>or</span></div>
+        <section class="card" aria-labelledby="bulk-h">
+          <div class="card-head"><h2 id="bulk-h">Bulk upload</h2><p class="sm muted">Add many students at once from a CSV file (no photos). After uploading, add each photo with the <b>Add photo</b> button on the student's card. Max 500 rows. Leave <b>password</b> empty to add a student without a login.</p></div>
+          <form id="bulkForm" class="stack-sm" style="gap:16px;align-content:start">
+                    <label class="field"><span class="lbl muted">Select CSV file</span>
+            <span class="filebox">
+              <span class="choose">Choose file</span>
+              <span class="fname" id="bulkName">No file chosen</span>
+              <input type="file" id="bulkFile" accept=".csv,text/csv" required class="sr-only">
+            </span>
+          </label>
+          <div class="btnrow">
+            <a id="tplLink" class="btn btn-secondary" href="/students/bulk/template" download="students_bulk_template.csv"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Download template</a>
+            <button id="bulkBtn" class="btn btn-primary" type="submit"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z"/></svg>Upload CSV</button>
+          </div>
+          <div id="bulkMsg" class="msg" aria-live="polite"></div>
+        </form>
+          <div class="bulkres">
+          <div class="tablewrap" id="bulkWrap">
+            <table>
+              <thead><tr id="bulkHead"><th>Line</th><th>Roll number</th><th>Result</th></tr></thead>
+              <tbody id="bulkBody"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span class="sm muted" id="bulkInfo" style="font-variant-numeric:tabular-nums"></span>
+            <nav class="pg" id="bulkPg" aria-label="Upload results pagination"></nav>
+          </div>
         </div>
-        <div id="bulkMsg" class="msg" aria-live="polite"></div>
-      </form>
-      <div class="tablewrap" id="bulkResWrap" hidden>
-        <table>
-          <thead><tr><th>Line</th><th>Roll number</th><th>Result</th></tr></thead>
-          <tbody id="bulkBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </aside>
-
-  <section class="card" data-staff hidden style="gap:24px">
-    <div class="workhead">
-      <div class="tabs" role="tablist" aria-label="Directory views">
-        <button class="tab" role="tab" id="tab-students" aria-selected="true" aria-controls="panel-students"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Users (<span id="count">0</span>)</span></button>
-        <button class="tab" role="tab" id="tab-att" aria-selected="false" aria-controls="panel-att" tabindex="-1"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.53 11.06L15.47 10l-4.88 4.88-2.12-2.12-1.06 1.06L10.59 17l5.94-5.94zM19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg><span>Attendance (<span id="acount">0</span>)</span></button>
-      </div>
-      <label class="search">
-        <span class="sr-only">Search directory</span>
-        <svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <input id="q" type="search" placeholder="Search by roll, name, technology, branch">
-      </label>
-    </div>
-
-    <div role="tabpanel" id="panel-students" aria-labelledby="tab-students" class="stack" style="gap:24px">
-      <div id="list" class="grid"></div>
-      <div class="pager">
-        <span class="sm muted" id="stuInfo" style="font-variant-numeric:tabular-nums"></span>
-        <nav class="pg" id="stuPg" aria-label="User pagination"></nav>
-      </div>
-    </div>
-
-    <div role="tabpanel" id="panel-att" aria-labelledby="tab-att" class="stack" style="gap:16px" hidden>
-      <div class="toolbar">
-        <div class="seg" role="group" aria-label="Attendance view">
-          <button type="button" class="tab" id="mode-day" aria-selected="true">Day</button>
-          <button type="button" class="tab" id="mode-month" aria-selected="false">Month</button>
-        </div>
-        <div class="picker">
-          <button type="button" class="iconbtn" id="attPrev" aria-label="Previous" title="Previous"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
-          <label class="field" id="dayBox" style="width:11rem"><span class="lbl muted">Date</span><input type="date" id="attDate"></label>
-          <label class="field" id="monBox" style="width:9.5rem" hidden><span class="lbl muted">Month</span><select id="attMonth"></select></label>
-          <label class="field" id="yrBox" style="width:6.5rem" hidden><span class="lbl muted">Year</span><select id="attYear"></select></label>
-          <button type="button" class="iconbtn" id="attNext" aria-label="Next" title="Next"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
-        </div>
-        <div class="picker" style="margin-left:auto">
-          <button type="button" class="btn btn-secondary" id="attToday">Today</button>
-          <button type="button" class="iconbtn" id="attRefresh" aria-label="Refresh" title="Refresh"><svg class="material-symbols-outlined" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
-        </div>
-      </div>
-      <div class="tablewrap">
-        <table>
-          <thead><tr id="athead"></tr></thead>
-          <tbody id="atbody"></tbody>
-        </table>
-      </div>
-      <div class="pager" style="border-top:0;padding-top:0">
-        <span class="sm muted" id="attInfo" style="font-variant-numeric:tabular-nums"></span>
-        <nav class="pg" id="attPg" aria-label="Attendance pagination"></nav>
+        </section>
       </div>
     </div>
   </section>
 </main>
 
+<dialog class="modal" id="editDlg" aria-labelledby="editTitle">
+  <form id="editForm" method="dialog" novalidate>
+    <div class="card-head"><h2 id="editTitle">Edit student</h2><p class="sm muted">Change the details below, then save.</p></div>
+    <div class="form">
+      <label class="field"><span class="lbl">Roll number</span><input class="mono-in" id="eRoll" readonly></label>
+      <label class="field"><span class="lbl">Name</span><input id="eName" required autocomplete="off"></label>
+      <label class="field"><span class="lbl">Technology</span><input id="eTech" required autocomplete="off"></label>
+      <label class="field"><span class="lbl">Branch</span><input id="eBranch" required list="branches" autocomplete="off"></label>
+      <label class="field"><span class="lbl">Gender</span>
+        <select id="eGender"><option value="">Not set</option><option>Male</option><option>Female</option><option>Other</option></select></label>
+      <label class="field"><span class="lbl">New password (optional)</span>
+        <input id="ePw" type="password" minlength="6" placeholder="Leave blank to keep" autocomplete="new-password"></label>
+    </div>
+    <div id="eMsg" class="msg" aria-live="polite"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" id="eCancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="eSave">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 const API = location.protocol === 'file:' ? 'http://localhost:8000' : '';
 const $ = id => document.getElementById(id);
 const STU_PER_PAGE = 9;
+const FIT = () => document.body.classList.contains('staff-app') && matchMedia('(min-width:768px) and (min-height:560px)').matches;
+const ROW_H = 37;   // table row height in fit mode (8px padding x2 + 20px text + 1px border)
+// how many table rows fit inside a wrapper box (fit mode); otherwise a fixed default
+function rowsFit(wrap, head, dflt) {
+  if (!FIT()) return dflt;
+  return Math.max(3, Math.floor((wrap.clientHeight - head.offsetHeight) / ROW_H));
+}
 let students = [], attRows = [], myAtt = [], stuPage = 1, attPage = 1;
 const ATT_PER_PAGE = 10;
 
@@ -425,16 +523,35 @@ $('pwEye').onclick = () => {
 };
 
 // ---------- tabs ----------
+const VIEWS = {
+  students: ['Users', 'Browse and manage registered students.'],
+  att: ['Attendance', 'See who marked attendance, by day or by month.'],
+  add: ['Enroll students', 'Register an individual student and optional login credential.']
+};
 function selectTab(which) {
-  for (const k of ['students', 'att']) {
+  for (const k of Object.keys(VIEWS)) {
     const on = k === which;
     $('tab-' + k).setAttribute('aria-selected', on); $('tab-' + k).tabIndex = on ? 0 : -1;
     $('panel-' + k).hidden = !on;
   }
+  $('viewTitle').textContent = VIEWS[which][0]; $('viewSub').textContent = VIEWS[which][1];
+  $('workhead').hidden = which === 'add';              // the two cards have their own headings
+  $('workspace').classList.toggle('plain', which === 'add');
+  $('searchBox').hidden = !(which === 'students' || which === 'att');
+  if (which === 'students') render();
   if (which === 'att') loadAttendance();
+  if (which === 'add') renderBulk();
 }
-$('tab-students').onclick = () => selectTab('students');
-$('tab-att').onclick = () => selectTab('att');
+for (const k of Object.keys(VIEWS)) $('tab-' + k).onclick = () => selectTab(k);
+let rzT;
+addEventListener('resize', () => {
+  clearTimeout(rzT);
+  rzT = setTimeout(() => {
+    if (!$('panel-students').hidden) render();
+    if (!$('panel-att').hidden) renderAttendance();
+    if (!$('panel-add').hidden) renderBulk();
+  }, 120);
+});
 
 // ---------- file pickers ----------
 $('photo').addEventListener('change', e => {
@@ -464,6 +581,39 @@ $('f').addEventListener('submit', async e => {
   finally { $('btn').disabled = false; }
 });
 
+// ---------- edit student (popup) ----------
+let editing = null;
+function openEdit(st) {
+  editing = st;
+  $('eRoll').value = st.rollNumber; $('eName').value = st.name; $('eTech').value = st.technology;
+  $('eBranch').value = st.branch; $('eGender').value = st.gender || ''; $('ePw').value = '';
+  $('eMsg').textContent = ''; $('eMsg').className = 'msg';
+  $('editDlg').showModal(); $('eName').focus();
+}
+$('eCancel').onclick = () => $('editDlg').close();
+$('editDlg').addEventListener('click', e => { if (e.target === $('editDlg')) $('editDlg').close(); });   // click outside
+$('editForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('eName').value.trim(), technology = $('eTech').value.trim(), branch = $('eBranch').value.trim(), pw = $('ePw').value;
+  const bad = t => { $('eMsg').textContent = t; $('eMsg').className = 'msg err'; };
+  if (!name || !technology || !branch) return bad('Name, technology and branch are required');
+  if (pw && pw.length < 6) return bad('Password must be at least 6 characters');
+  const body = { name, technology, branch, gender: $('eGender').value };
+  if (pw) body.password = pw;
+  $('eSave').disabled = true; $('eMsg').textContent = 'Saving...'; $('eMsg').className = 'msg ok';
+  try {
+    const r = await authFetch('/students/' + encodeURIComponent(editing.rollNumber), {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 405 || r.status === 404 && !data.detail)
+      throw new Error('The server has no edit endpoint yet. Restart or redeploy the backend with the updated students.py.');
+    if (!r.ok) throw new Error(errText(data));
+    $('editDlg').close();
+    load(); loadAttendance();
+  } catch (err) { bad(err.message); }
+  finally { $('eSave').disabled = false; }
+});
+
 // ---------- staff: students ----------
 async function load() {
   try {
@@ -480,10 +630,20 @@ function render() {
   const q = $('q').value.trim().toLowerCase();
   const shown = students.filter(s => matches([s.rollNumber, s.name, s.technology, s.branch], q));
   $('count').textContent = shown.length;
-  const pages = Math.max(1, Math.ceil(shown.length / STU_PER_PAGE));
+  const list = $('list');
+  if (FIT() && $('panel-students').hidden) return;      // measured when the tab is shown
+  let per = STU_PER_PAGE;
+  if (FIT()) {                                          // fit as many cards as the screen allows
+    const gap = 12, cols = Math.max(1, Math.floor((list.clientWidth + gap) / (250 + gap)));
+    const rows = Math.max(1, Math.floor((list.clientHeight + gap) / (132 + gap)));
+    list.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
+    list.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
+    per = cols * rows;
+  } else { list.style.gridTemplateColumns = ''; list.style.gridTemplateRows = ''; }
+  const pages = Math.max(1, Math.ceil(shown.length / per));
   if (stuPage > pages) stuPage = pages;
-  const slice = shown.slice((stuPage - 1) * STU_PER_PAGE, stuPage * STU_PER_PAGE);
-  const list = $('list'); list.textContent = '';
+  const slice = shown.slice((stuPage - 1) * per, stuPage * per);
+  list.textContent = '';
   $('stuInfo').textContent = shown.length ? 'Showing ' + slice.length + ' of ' + shown.length + ' students' : '';
   renderPager($('stuPg'), stuPage, pages, p => { stuPage = p; render(); });
   if (!shown.length) { list.appendChild(el('div', 'empty', 'No students found')); return; }
@@ -514,9 +674,12 @@ function render() {
       } catch (err) { alert(err.message); pb.textContent = 'Add photo'; }
       pb.disabled = false;
     };
-    const head = el('header', ''); head.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px';
-    head.append(el('h3', '', s.name), el('p', 'mono muted', s.rollNumber));
-    top.append(av, head, el('p', 'sm muted', s.technology), el('span', 'badge', s.branch + (s.gender ? ' | ' + s.gender : '')));
+    const info = el('div', 'info');
+    const h3 = el('h3', '', s.name); h3.title = s.name;
+    const tech = el('p', 'sm muted', s.technology); tech.title = s.technology;
+    const bdg = el('span', 'badge', s.branch + (s.gender ? ' | ' + s.gender : '')); bdg.title = bdg.textContent;
+    info.append(h3, el('p', 'mono muted', s.rollNumber), tech, bdg);
+    top.append(av, info);
     const foot = el('footer', 'foot');
     const d = el('button', 'link danger', 'Delete'); d.type = 'button';
     d.onclick = async () => {
@@ -524,7 +687,9 @@ function render() {
       await fetch(API + '/students/' + encodeURIComponent(s.rollNumber), { method: 'DELETE' });
       load();
     };
-    foot.append(pb, d);
+    const ed = el('button', 'link', 'Edit'); ed.type = 'button';
+    ed.onclick = () => openEdit(s);
+    foot.append(ed, pb, d);
     c.append(top, foot, pick); list.appendChild(c);
   }
 }
@@ -533,26 +698,40 @@ $('q').addEventListener('input', () => { stuPage = 1; attPage = 1; render(); ren
 // ---------- staff: bulk upload ----------
 $('tplLink').href = API + '/students/bulk/template';
 function setBulkMsg(t, err) { $('bulkMsg').textContent = t; $('bulkMsg').className = 'msg ' + (err ? 'err' : 'ok'); }
+let bulkRows = [], bulkPage = 1;
+function renderBulk() {
+  if (FIT() && $('panel-add').hidden) return;
+  const per = rowsFit($('bulkWrap'), $('bulkHead'), 10);
+  const pages = Math.max(1, Math.ceil(bulkRows.length / per));
+  if (bulkPage > pages) bulkPage = pages;
+  const slice = bulkRows.slice((bulkPage - 1) * per, bulkPage * per);
+  $('bulkInfo').textContent = bulkRows.length ? 'Showing ' + slice.length + ' of ' + bulkRows.length + ' rows' : '';
+  renderPager($('bulkPg'), bulkPage, pages, p => { bulkPage = p; renderBulk(); });
+  const body = $('bulkBody'); body.textContent = '';
+  if (!bulkRows.length) {
+    const tr = document.createElement('tr'); const td = el('td', 'muted', 'Upload results will appear here');
+    td.colSpan = 3; td.style.textAlign = 'center'; tr.appendChild(td); body.appendChild(tr); return;
+  }
+  for (const r of slice) {
+    const tr = document.createElement('tr');
+    for (const v of [r.line, r.rollNumber || '-', r.message]) tr.appendChild(el('td', '', v));
+    tr.lastChild.className = r.status === 'ok' ? 'ok' : 'err';
+    body.appendChild(tr);
+  }
+}
 $('bulkForm').addEventListener('submit', async e => {
   e.preventDefault();
   const f = $('bulkFile').files[0];
   if (!f) return;
-  $('bulkBtn').disabled = true; $('bulkResWrap').hidden = true;
+  $('bulkBtn').disabled = true;
   setBulkMsg('Uploading...', false);
   try {
     const fd = new FormData(); fd.append('file', f);
     const res = await authFetch('/students/bulk', { method: 'POST', body: fd });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(errText(data));
-    setBulkMsg('Added ' + data.added + ' of ' + data.total + (data.failed ? ' (' + data.failed + ' failed, see below)' : ''), data.failed > 0 && data.added === 0);
-    const body = $('bulkBody'); body.textContent = '';
-    for (const r of data.results) {
-      const tr = document.createElement('tr');
-      for (const v of [r.line, r.rollNumber || '-', r.message]) tr.appendChild(el('td', '', v));
-      tr.lastChild.className = r.status === 'ok' ? 'ok' : 'err';
-      body.appendChild(tr);
-    }
-    $('bulkResWrap').hidden = false;
+    setBulkMsg('Added ' + data.added + ' of ' + data.total + (data.failed ? ' (' + data.failed + ' failed, see results)' : ''), data.failed > 0 && data.added === 0);
+    bulkRows = data.results; bulkPage = 1; renderBulk();
     $('bulkForm').reset(); $('bulkName').textContent = 'No file chosen';
     load();
   } catch (err) { setBulkMsg(err.message, true); }
@@ -651,9 +830,11 @@ function renderAttendance() {
   } else $('acount').textContent = attRows.length;
   setHead(month ? ['Roll number', 'Name', 'Branch', 'Days present', 'Last marked'] : ['Roll number', 'Name', 'Branch', 'Time', 'Location', 'Accuracy']);
   const cols = month ? 5 : 6;
-  const pages = Math.max(1, Math.ceil(rows.length / ATT_PER_PAGE));
+  if (FIT() && $('panel-att').hidden) return;          // measured when the tab is shown
+  const per = rowsFit($('attWrap'), $('athead'), ATT_PER_PAGE);
+  const pages = Math.max(1, Math.ceil(rows.length / per));
   if (attPage > pages) attPage = pages;
-  const slice = rows.slice((attPage - 1) * ATT_PER_PAGE, attPage * ATT_PER_PAGE);
+  const slice = rows.slice((attPage - 1) * per, attPage * per);
   $('attInfo').textContent = rows.length ? 'Showing ' + slice.length + ' of ' + rows.length + (month ? ' students' : ' present') : '';
   renderPager($('attPg'), attPage, pages, p => { attPage = p; renderAttendance(); });
   const body = $('atbody'); body.textContent = '';
@@ -747,9 +928,9 @@ function renderMyAttendance() {
   $('roleTag').textContent = auth.user.role;
   if (auth.user.role === 'staff') {
     $('pageTitle').textContent = 'Student Registration';
-    $('page').classList.add('staff');
+    $('page').classList.add('staff'); document.body.classList.add('staff-app');
     document.querySelectorAll('[data-staff]').forEach(el => el.hidden = false);
-    load(); loadAttendance();
+    renderBulk(); load(); loadAttendance();
   } else {
     $('pageTitle').textContent = 'My Dashboard';
     $('stuView').hidden = false;

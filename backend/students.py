@@ -11,6 +11,7 @@ from typing import Optional
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.responses import Response
+from pydantic import BaseModel
 from PIL import Image, ImageOps
 from pymongo import ASCENDING, MongoClient
 from pymongo.errors import DuplicateKeyError, OperationFailure, PyMongoError
@@ -505,6 +506,58 @@ def set_photo(
         raise HTTPException(404, "Student not found")
     return {"message": "Photo saved", "rollNumber": roll.strip().upper(),
             "faceDetected": embedding is not None}
+
+
+class StudentUpdate(BaseModel):
+    name: Optional[str] = None
+    technology: Optional[str] = None
+    branch: Optional[str] = None
+    gender: Optional[str] = None      # "" clears it
+    password: Optional[str] = None    # sets / resets the login password
+
+
+@router.put("/{roll}")
+def update_student(roll: str, body: StudentUpdate, authorization: Optional[str] = Header(None)):
+    """Edit a student's details (staff only). The roll number itself cannot change."""
+    from auth import hash_password, staff_from_header  # imported here: auth imports this module
+
+    staff_from_header(authorization)
+    roll = roll.strip().upper()
+    changes = {}
+    for field in ("name", "technology", "branch"):
+        val = getattr(body, field)
+        if val is not None:
+            val = val.strip()
+            if not val:
+                raise HTTPException(400, f"{field.title()} cannot be empty")
+            changes[field] = val.upper() if field == "branch" else val
+    if body.gender is not None:
+        g = body.gender.strip()
+        if g:
+            g = GENDERS.get(g.lower())
+            if not g:
+                raise HTTPException(400, "Gender must be Male, Female or Other")
+        changes["gender"] = g or None
+    if body.password:
+        if len(body.password) < 6:
+            raise HTTPException(400, "Password must be at least 6 characters")
+        changes["passwordHash"] = hash_password(body.password)
+    if not changes:
+        raise HTTPException(400, "Nothing to update")
+    try:
+        res = get_collection().update_one({**STUDENT, "rollNumber": roll}, {"$set": changes})
+        if res.matched_count == 0:
+            raise HTTPException(404, "Student not found")
+        # attendance rows keep a copy of the student's details; keep them in step
+        copy = {k: v for k, v in changes.items() if k in ("name", "technology", "branch")}
+        if copy:
+            from attendance import get_attendance_collection  # imported here: attendance imports this module
+            get_attendance_collection().update_many({"rollNumber": roll}, {"$set": copy})
+        doc = get_collection().find_one({**STUDENT, "rollNumber": roll},
+                                        {"photo": 0, "embedding": 0, "passwordHash": 0})
+    except PyMongoError as e:
+        raise HTTPException(503, f"Database error: {e}")
+    return {"message": "Student updated", **public(doc)}
 
 
 @router.delete("/{roll}")
