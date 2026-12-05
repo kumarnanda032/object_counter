@@ -1,8 +1,10 @@
 """Attendance API.
 
+POST /attendance/mark-fixed - same, but only from inside the allowed area
 POST /attendance/mark  - photo + GPS -> match the face to a registered student and
                          save an attendance record. The photo is NOT stored.
 GET  /attendance       - list records (optionally for one date)
+GET/PUT /attendance/geofence - the allowed area (PUT = staff only)
 """
 import re
 from datetime import datetime, timedelta, timezone
@@ -10,10 +12,12 @@ from typing import Optional
 
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 import face_engine
+import geofence
 from students import STUDENT, backfill_embeddings, get_collection, public
 
 router = APIRouter(prefix="/attendance", tags=["attendance"])
@@ -28,6 +32,32 @@ def _login(authorization: Optional[str] = Header(None)) -> dict:
     from auth import current_user
 
     return current_user(authorization)
+
+
+def _staff(authorization: Optional[str] = Header(None)) -> dict:
+    from auth import require_staff
+
+    return require_staff(_login(authorization))
+
+
+def _geofence_cfg() -> dict:
+    try:
+        return geofence.load_config(get_collection().database)
+    except PyMongoError:
+        return geofence.load_config(None)
+
+
+class LatLng(BaseModel):
+    lat: float = Field(..., ge=-90, le=90)
+    lng: float = Field(..., ge=-180, le=180)
+
+
+class GeofenceIn(BaseModel):
+    enabled: bool = True
+    polygon: list[LatLng] = Field(..., min_length=3, max_length=50)
+    bufferM: float = Field(10.0, ge=0, le=500)
+    maxAccuracyM: float = Field(50.0, ge=5, le=500)
+    accuracyBonusCapM: float = Field(20.0, ge=0, le=100)
 
 
 def get_attendance_collection():
@@ -155,6 +185,54 @@ def mark_attendance(
         "student": public(student),
         "attendance": _record(record),
     }
+
+
+@router.post("/mark-fixed")
+def mark_attendance_fixed(
+    file: UploadFile = File(...),
+    latitude: float = Form(..., ge=-90, le=90),
+    longitude: float = Form(..., ge=-180, le=180),
+    accuracy: Optional[float] = Form(None),
+    mocked: bool = Form(False),
+    threshold: float = Query(0.45, ge=0.1, le=0.9, description="Min cosine similarity"),
+    user: dict = Depends(_login),
+):
+    """Fixed Location Attendance: same face matching as /attendance/mark, but only
+    accepted from inside the allowed area (see geofence.py)."""
+    cfg = _geofence_cfg()
+    if cfg.get("enabled", True):
+        if mocked:
+            raise HTTPException(403, "Fake / mock location detected. Turn it off and try again.")
+        ok, msg, _dist = geofence.check(latitude, longitude, accuracy, cfg)
+        if not ok:
+            print(f"[attendance] fixed-location blocked: {user.get('rollNumber')} {msg}")
+            raise HTTPException(403, msg)
+    # inside the area: reuse the existing marking logic unchanged
+    return mark_attendance(
+        file=file,
+        latitude=latitude,
+        longitude=longitude,
+        accuracy=accuracy,
+        threshold=threshold,
+        user=user,
+    )
+
+
+@router.get("/geofence")
+def get_geofence(_: dict = Depends(_login)):
+    """The allowed area, so the app can warn before the camera opens."""
+    return _geofence_cfg()
+
+
+@router.put("/geofence")
+def set_geofence(body: GeofenceIn, _: dict = Depends(_staff)):
+    """Staff: replace the allowed area (corner points of the building)."""
+    cfg = body.model_dump()
+    try:
+        geofence.save_config(get_collection().database, cfg)
+    except PyMongoError as e:
+        raise HTTPException(503, f"Database error: {e}")
+    return cfg
 
 
 @router.get("")
