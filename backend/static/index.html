@@ -36,15 +36,63 @@
   .tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--line);font-size:.78rem;color:var(--text)}
   .del{background:transparent;color:var(--danger);padding:4px 8px;font-weight:500;font-size:.8rem}
   .empty{color:var(--muted);text-align:center;padding:20px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;margin:0 auto;padding:16px}
+  .top h1{margin:0;font-size:1.35rem} .top p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+  .out{background:transparent;color:var(--danger);border:1px solid var(--line)}
+  .role{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:600;margin-left:6px;vertical-align:middle;text-transform:uppercase}
+  [hidden]{display:none!important}
+  select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
+  select option{color:#000}
+  .pwbox{position:relative;display:block}
+  .pwbox input{width:100%;padding-right:62px}
+  .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;color:var(--accent);padding:6px 8px;font-size:.8rem;font-weight:600}
+  .wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:600;font-size:.8rem}
+  td a{color:var(--accent)}
+  .me{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .me img{width:110px;height:110px;border-radius:50%;object-fit:cover;background:var(--line)}
+  .me .info{display:grid;gap:4px}
+  .me .info b{font-size:1.2rem}
+  .stat{display:inline-block;margin-left:8px;font-size:.85rem;color:var(--muted);font-weight:400}
 </style>
 </head>
 <body>
-<header>
-  <h1>Student Registration</h1>
-  <p>Add student details with a profile picture</p>
-</header>
+<div class="top">
+  <div>
+    <h1 id="pageTitle">Dashboard</h1>
+    <p><span id="who"></span><span class="role" id="roleTag"></span></p>
+  </div>
+  <button class="out" id="logout" type="button">Log out</button>
+</div>
 <main>
-  <section class="card">
+  <!-- ================= STUDENT VIEW ================= -->
+  <section class="card" id="stuProfile" hidden>
+    <h2>My profile</h2>
+    <div class="me">
+      <img id="meImg" alt="">
+      <div class="info">
+        <b id="meName"></b>
+        <span id="meRoll"></span>
+        <span id="meTech"></span>
+        <span><span class="tag" id="meBranch"></span></span>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="stuAttendance" hidden>
+    <h2>My attendance <span class="stat" id="attCount"></span></h2>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Time</th><th>Location</th><th>Accuracy</th></tr></thead>
+        <tbody id="attBody"></tbody>
+      </table>
+    </div>
+    <div id="attEmpty" class="empty" hidden>No attendance marked yet</div>
+  </section>
+
+  <!-- ================= STAFF VIEW ================= -->
+  <section class="card" data-staff hidden>
     <h2>Add student</h2>
     <form id="f">
       <div class="row">
@@ -57,6 +105,29 @@
           <datalist id="branches"><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>AIML</option><option>AIDS</option></datalist>
         </label>
       </div>
+      <div class="row">
+        <label>Gender
+          <select name="gender" required>
+            <option value="" selected disabled>Select gender</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </label>
+        <label>Role
+          <select name="role" id="roleSel" required>
+            <option value="student" selected>Student</option>
+            <option value="staff">Staff</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Password (login, min 6 characters)
+          <span class="pwbox">
+            <input name="password" id="pw" type="password" required minlength="6" placeholder="Create a password" autocomplete="new-password">
+            <button type="button" class="eye" id="pwEye">Show</button>
+          </span>
+        </label>
+        <div></div>
+      </div>
       <div class="photo">
         <img id="preview" alt="">
         <label style="flex:1">Profile picture<input type="file" name="photo" id="photo" accept="image/*" required></label>
@@ -66,12 +137,23 @@
     </form>
   </section>
 
-  <section class="card">
+  <section class="card" data-staff hidden>
     <div class="tools">
       <h2 style="margin:0">Students (<span id="count">0</span>)</h2>
       <input id="q" placeholder="Search by roll, name, technology, branch">
     </div>
     <div id="list" class="grid"></div>
+  </section>
+
+
+  <section class="card" data-staff hidden>
+    <h2>Logins (<span id="ucount">0</span>)</h2>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Roll number</th><th></th></tr></thead>
+        <tbody id="ubody"></tbody>
+      </table>
+    </div>
   </section>
 </main>
 
@@ -79,6 +161,28 @@
 const API = location.protocol === 'file:' ? 'http://localhost:8000' : '';
 const $ = id => document.getElementById(id);
 let students = [];
+
+// ---------- login guard ----------
+let auth = null;
+try { auth = JSON.parse(localStorage.getItem('auth') || 'null'); } catch (e) {}
+if (!auth || !auth.token) location.replace('login.html');
+
+function logout() { localStorage.removeItem('auth'); location.replace('login.html'); }
+$('logout').onclick = logout;
+
+// fetch with the login token; a 401 means the session ended
+async function authFetch(path, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers, { Authorization: 'Bearer ' + auth.token });
+  const res = await fetch(API + path, opts);
+  if (res.status === 401) { logout(); throw new Error('Session ended'); }
+  return res;
+}
+const errText = d => (d && typeof d.detail === 'string') ? d.detail : 'Request failed';
+
+$('pwEye').onclick = () => {
+  $('pw').type = $('pw').type === 'password' ? 'text' : 'password';
+  $('pwEye').textContent = $('pw').type === 'password' ? 'Show' : 'Hide';
+};
 
 $('photo').addEventListener('change', e => {
   const f = e.target.files[0];
@@ -93,12 +197,12 @@ $('f').addEventListener('submit', async e => {
   e.preventDefault();
   $('btn').disabled = true; setMsg('Saving...', false);
   try {
-    const res = await fetch(API + '/students', { method: 'POST', body: new FormData($('f')) });
+    const res = await authFetch('/students', { method: 'POST', body: new FormData($('f')) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.detail || 'Failed to save');
     if (data.faceDetected === false) setMsg('Saved ' + data.rollNumber + ', but no face was detected in the photo, so face matching will not work for this student. Upload a clearer front-facing photo.', true);
-    else setMsg('Saved ' + data.rollNumber, false);
-    $('f').reset(); $('preview').removeAttribute('src');
+    else setMsg('Saved ' + data.rollNumber + (data.loginCreated ? ' (' + data.role + ' login created)' : ''), false);
+    $('f').reset(); $('preview').removeAttribute('src'); $('pw').type = 'password'; $('pwEye').textContent = 'Show';
     load();
   } catch (err) { setMsg(err.message, true); }
   finally { $('btn').disabled = false; }
@@ -125,7 +229,7 @@ function render() {
     const n = document.createElement('b'); n.textContent = s.name;
     const r = document.createElement('span'); r.textContent = s.rollNumber;
     const t = document.createElement('span'); t.textContent = s.technology;
-    const b = document.createElement('span'); b.className = 'tag'; b.textContent = s.branch;
+    const b = document.createElement('span'); b.className = 'tag'; b.textContent = s.branch + (s.gender ? ' • ' + s.gender : '');
     const d = document.createElement('button'); d.className = 'del'; d.textContent = 'Delete';
     d.onclick = async () => {
       if (!confirm('Delete ' + s.name + ' (' + s.rollNumber + ')?')) return;
@@ -136,7 +240,108 @@ function render() {
   }
 }
 $('q').addEventListener('input', render);
-load();
+
+// ---------- staff: logins ----------
+async function loadUsers() {
+  const body = $('ubody'); body.innerHTML = '';
+  try {
+    const res = await authFetch('/auth/users');
+    const users = await res.json();
+    if (!res.ok) throw new Error(errText(users));
+    $('ucount').textContent = users.length;
+    for (const u of users) {
+      const tr = document.createElement('tr');
+      for (const v of [u.username, u.name, u.role, u.rollNumber || '-']) {
+        const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      }
+      const td = document.createElement('td');
+      if (!(u.role === 'staff' && u.username === auth.user.username)) {
+        const d = document.createElement('button'); d.className = 'del'; d.textContent = 'Delete';
+        d.onclick = async () => {
+          if (!confirm('Delete login ' + u.username + '?')) return;
+          const r = await authFetch('/auth/users/' + encodeURIComponent(u.username) + '?role=' + u.role, { method: 'DELETE' });
+          if (!r.ok) alert(errText(await r.json().catch(() => ({}))));
+          loadUsers();
+        };
+        td.appendChild(d);
+      } else td.textContent = '(you)';
+      tr.appendChild(td); body.appendChild(tr);
+    }
+  } catch (err) {
+    const tr = document.createElement('tr'); const td = document.createElement('td');
+    td.colSpan = 5; td.className = 'err'; td.textContent = err.message; tr.appendChild(td); body.appendChild(tr);
+  }
+}
+
+// ---------- student: own profile + attendance ----------
+function to12h(iso) {            // 2026-12-05T09:30:12+05:30 -> 9:30 AM
+  const h = parseInt(iso.slice(11, 13), 10), m = iso.slice(14, 16);
+  return ((h % 12) || 12) + ':' + m + ' ' + (h >= 12 ? 'PM' : 'AM');
+}
+
+async function loadStudentView() {
+  try {
+    const res = await authFetch('/auth/me');
+    const data = await res.json();
+    if (!res.ok) throw new Error(errText(data));
+    const s = data.student;
+    if (s) {
+      $('meImg').src = API + s.photoUrl;
+      $('meName').textContent = s.name;
+      $('meRoll').textContent = 'Roll: ' + s.rollNumber;
+      $('meTech').textContent = 'Technology: ' + s.technology;
+      $('meBranch').textContent = s.branch + (s.gender ? ' • ' + s.gender : '');
+    } else {
+      $('meName').textContent = auth.user.name;
+      $('meRoll').textContent = 'Student record not found';
+    }
+  } catch (err) { $('meName').textContent = err.message; }
+
+  const body = $('attBody'); body.innerHTML = '';
+  try {
+    const res = await authFetch('/auth/me/attendance');
+    const rows = await res.json();
+    if (!res.ok) throw new Error(errText(rows));
+    $('attCount').textContent = rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' present';
+    $('attEmpty').hidden = rows.length > 0;
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      const cells = [r.date, to12h(r.markedAt)];
+      for (const v of cells) { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }
+      const loc = document.createElement('td'); const a = document.createElement('a');
+      a.textContent = r.latitude.toFixed(5) + ', ' + r.longitude.toFixed(5);
+      a.href = 'https://www.openstreetmap.org/?mlat=' + r.latitude + '&mlon=' + r.longitude + '#map=18/' + r.latitude + '/' + r.longitude;
+      a.target = '_blank'; a.rel = 'noopener';
+      loc.appendChild(a); tr.appendChild(loc);
+      const acc = document.createElement('td'); acc.textContent = r.accuracy == null ? '-' : '±' + r.accuracy.toFixed(1) + ' m';
+      tr.appendChild(acc); body.appendChild(tr);
+    }
+  } catch (err) {
+    $('attEmpty').hidden = false; $('attEmpty').textContent = err.message; $('attEmpty').classList.add('err');
+  }
+}
+
+// ---------- start: show the view for this role ----------
+(async function init() {
+  if (!auth) return;
+  // confirm the session is still valid (also refreshes name/role)
+  try {
+    const res = await authFetch('/auth/me');
+    if (res.ok) { auth.user = (await res.json()).user; localStorage.setItem('auth', JSON.stringify(auth)); }
+  } catch (e) { return; }
+
+  $('who').textContent = auth.user.name + (auth.user.rollNumber ? ' (' + auth.user.rollNumber + ')' : '');
+  $('roleTag').textContent = auth.user.role;
+  if (auth.user.role === 'staff') {
+    $('pageTitle').textContent = 'Student Registration';
+    document.querySelectorAll('[data-staff]').forEach(el => el.hidden = false);
+    load(); loadUsers();
+  } else {
+    $('pageTitle').textContent = 'My Dashboard';
+    $('stuProfile').hidden = false; $('stuAttendance').hidden = false;
+    loadStudentView();
+  }
+})();
 </script>
 </body>
 </html>

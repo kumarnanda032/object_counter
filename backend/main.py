@@ -9,6 +9,9 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageDraw, ImageOps
 from ultralytics import YOLO
 
+from attendance import router as attendance_router
+from auth import router as auth_router, seed_admin
+from students import migrate_legacy_students
 from students import router as students_router
 
 app = FastAPI(title="Object Counter API")
@@ -18,6 +21,20 @@ app.add_middleware(
 
 # Student data API (MongoDB) + web form served at /web/
 app.include_router(students_router)
+app.include_router(attendance_router)
+app.include_router(auth_router)
+
+
+@app.on_event("startup")
+def _startup():
+    seed_admin()  # first staff login if the users collection has none
+    try:  # move students from the old `students` collection into `users`
+        moved = migrate_legacy_students()
+        if moved:
+            print(f"Moved {moved} students from 'students' into 'users'")
+    except Exception as e:
+        print("student migration skipped:", e)
+
 app.mount(
     "/web",
     StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static"), html=True),

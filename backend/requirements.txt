@@ -6,3 +6,4 @@ pillow
 pymongo
 dnspython
 certifi
+PyJWT

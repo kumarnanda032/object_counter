@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#667085;--line:#e3e7ef;--accent:#2f6fed;--danger:#d92d20;--ok:#12805c}
+  @media (prefers-color-scheme: dark){:root{--bg:#0f1420;--card:#171e2e;--text:#e8ecf5;--muted:#93a0b8;--line:#2a3347;--accent:#6b9bff;--danger:#ff6b60;--ok:#4cc79a}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  h1{margin:0 0 4px;font-size:1.4rem;text-align:center}
+  .sub{margin:0 0 20px;color:var(--muted);text-align:center;font-size:.9rem}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:20px}
+  .tab{padding:10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+  .tab.active{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  form{display:grid;gap:14px}
+  label{display:grid;gap:6px;font-size:.85rem;color:var(--muted)}
+  input,button{font:inherit}
+  input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
+  input:focus{outline:2px solid var(--accent);border-color:transparent}
+  .pw{position:relative}
+  .pw input{padding-right:62px}
+  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--accent);font-size:.8rem;font-weight:600;cursor:pointer;padding:6px 8px}
+  .go{padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+  .go:disabled{opacity:.6;cursor:wait}
+  #msg{min-height:1.2em;font-size:.9rem;text-align:center}
+  .err{color:var(--danger)} .ok{color:var(--ok)}
+  .switch{margin:16px 0 0;text-align:center;font-size:.9rem;color:var(--muted)}
+  .switch a{color:var(--accent);cursor:pointer;font-weight:600}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title">Welcome back</h1>
+  <p class="sub" id="sub">Sign in to continue</p>
+
+  <div class="tabs">
+    <button type="button" class="tab active" data-role="staff">Staff</button>
+    <button type="button" class="tab" data-role="student">Student</button>
+  </div>
+
+  <form id="loginForm" autocomplete="on">
+    <label><span id="userLabel">Username</span>
+      <input id="username" name="username" required autocomplete="username" autocapitalize="off">
+    </label>
+    <label>Password
+      <div class="pw">
+        <input id="password" type="password" required autocomplete="current-password">
+        <button type="button" class="eye" data-for="password">Show</button>
+      </div>
+    </label>
+    <button class="go" id="loginBtn" type="submit">Log in</button>
+  </form>
+
+  <form id="regForm" hidden autocomplete="off">
+    <label>Roll number
+      <input id="regRoll" required placeholder="Same roll number staff registered" autocapitalize="characters">
+    </label>
+    <label>Create password (min 6 characters)
+      <div class="pw">
+        <input id="regPass" type="password" required minlength="6" autocomplete="new-password">
+        <button type="button" class="eye" data-for="regPass">Show</button>
+      </div>
+    </label>
+    <label>Confirm password
+      <input id="regPass2" type="password" required minlength="6" autocomplete="new-password">
+    </label>
+    <button class="go" id="regBtn" type="submit">Create account</button>
+  </form>
+
+  <p id="msg"></p>
+  <p class="switch" id="switchBox" hidden></p>
+</div>
+
+<script>
+const API = location.protocol === 'file:' ? 'http://localhost:8000' : '';
+const $ = id => document.getElementById(id);
+let role = 'staff';
+let mode = 'login'; // login | register (students only)
+
+// already logged in -> go straight to the dashboard
+try { if (JSON.parse(localStorage.getItem('auth') || 'null')?.token) location.replace('index.html'); } catch (e) {}
+
+function setMsg(t, err) { $('msg').textContent = t || ''; $('msg').className = err ? 'err' : 'ok'; }
+
+function render() {
+  const reg = role === 'student' && mode === 'register';
+  $('loginForm').hidden = reg;
+  $('regForm').hidden = !reg;
+  $('title').textContent = reg ? 'Create student account' : (role === 'staff' ? 'Staff login' : 'Student login');
+  $('sub').textContent = reg ? 'Your roll number must be registered by staff first'
+                             : (role === 'staff' ? 'Manage students and users' : 'View your profile and attendance');
+  $('userLabel').textContent = role === 'staff' ? 'Username' : 'Roll number';
+  $('username').placeholder = role === 'staff' ? 'e.g. admin' : 'e.g. 22A91A0501';
+  $('username').autocapitalize = role === 'staff' ? 'off' : 'characters';
+  const sw = $('switchBox');
+  sw.hidden = role !== 'student';
+  sw.textContent = '';
+  if (role === 'student') {
+    const a = document.createElement('a');
+    a.textContent = reg ? 'Log in' : 'Create account';
+    a.onclick = () => { mode = reg ? 'login' : 'register'; setMsg(''); render(); };
+    sw.append(reg ? 'Already have an account? ' : 'First time here? ', a);
+  }
+}
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  role = b.dataset.role; mode = 'login'; setMsg('');
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === b));
+  render();
+});
+
+document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
+  const i = $(b.dataset.for);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  b.textContent = i.type === 'password' ? 'Show' : 'Hide';
+});
+
+async function post(path, body, btn) {
+  btn.disabled = true; setMsg('Please wait...');
+  try {
+    const res = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail
+      : (res.status === 422 ? 'Please check the details you entered' : 'Request failed'));
+    localStorage.setItem('auth', JSON.stringify(data));
+    location.replace('index.html');
+  } catch (err) {
+    setMsg(err.message === 'Failed to fetch' ? 'Cannot reach the server' : err.message, true);
+    btn.disabled = false;
+  }
+}
+
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  post('/auth/login', { username: $('username').value.trim(), password: $('password').value, role }, $('loginBtn'));
+});
+
+$('regForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('regPass').value !== $('regPass2').value) { setMsg('Passwords do not match', true); return; }
+  post('/auth/register', { rollNumber: $('regRoll').value.trim(), password: $('regPass').value }, $('regBtn'));
+});
+
+render();
+</script>
+</body>
+</html>

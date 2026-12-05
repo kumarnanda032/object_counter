@@ -1,0 +1,153 @@
+"""Attendance API.
+
+POST /attendance/mark  - photo + GPS -> match the face to a registered student and
+                         save an attendance record. The photo is NOT stored.
+GET  /attendance       - list records (optionally for one date)
+"""
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+
+import numpy as np
+from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
+from pymongo import ASCENDING
+from pymongo.errors import DuplicateKeyError, PyMongoError
+
+import face_engine
+from students import STUDENT, backfill_embeddings, get_collection, public
+
+router = APIRouter(prefix="/attendance", tags=["attendance"])
+
+IST = timezone(timedelta(hours=5, minutes=30))  # attendance "day" follows IST
+_indexed = False
+
+
+def get_attendance_collection():
+    global _indexed
+    col = get_collection().database["attendance"]
+    if not _indexed:
+        # one record per student per day
+        col.create_index([("rollNumber", ASCENDING), ("date", ASCENDING)], unique=True)
+        _indexed = True
+    return col
+
+
+def _ist_iso(dt: datetime) -> str:
+    if dt.tzinfo is None:  # pymongo returns naive UTC
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(IST).isoformat(timespec="seconds")
+
+
+def _record(d: dict) -> dict:
+    return {
+        "rollNumber": d["rollNumber"],
+        "name": d["name"],
+        "technology": d["technology"],
+        "branch": d["branch"],
+        "date": d["date"],
+        "markedAt": _ist_iso(d["markedAt"]),
+        "latitude": d["latitude"],
+        "longitude": d["longitude"],
+        "accuracy": d.get("accuracy"),
+    }
+
+
+@router.post("/mark")
+def mark_attendance(
+    file: UploadFile = File(...),
+    latitude: float = Form(..., ge=-90, le=90),
+    longitude: float = Form(..., ge=-180, le=180),
+    accuracy: Optional[float] = Form(None),
+    threshold: float = Query(0.40, ge=0.1, le=0.9, description="Min cosine similarity"),
+):
+    data = file.file.read()
+    try:
+        bgr = face_engine.decode_image(data)
+        faces = face_engine.detect_faces(bgr)
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
+    except Exception:
+        raise HTTPException(400, "Invalid image file")
+
+    if len(faces) == 0:
+        raise HTTPException(422, "No face found. Look straight at the camera.")
+
+    # only the largest (closest) face marks attendance
+    face = faces[int(np.argmax(faces[:, 2] * faces[:, 3]))]
+    query = face_engine.embed(bgr, face)
+
+    try:
+        students = get_collection()
+        backfill_embeddings(students)
+        docs = list(
+            students.find(
+                {**STUDENT, "embedding": {"$exists": True, "$ne": None}},
+                {"photo": 0, "passwordHash": 0},
+            )
+        )
+    except PyMongoError as e:
+        raise HTTPException(503, f"Database error: {e}")
+
+    if not docs:
+        raise HTTPException(404, "No registered students with a face photo")
+
+    mat = np.array([d["embedding"] for d in docs], dtype=np.float32)
+    scores = mat @ query
+    bi = int(np.argmax(scores))
+    best = float(scores[bi])
+    if best < threshold:
+        print(f"[attendance] unknown face best={best:.3f}")
+        raise HTTPException(404, "Face not recognised. Please try again.")
+
+    student = docs[bi]
+    now = datetime.now(timezone.utc)
+    record = {
+        "rollNumber": student["rollNumber"],
+        "name": student["name"],
+        "technology": student["technology"],
+        "branch": student["branch"],
+        "date": now.astimezone(IST).strftime("%Y-%m-%d"),
+        "markedAt": now,
+        "latitude": latitude,
+        "longitude": longitude,
+        "accuracy": accuracy,
+        "score": round(best, 4),
+    }
+
+    already = False
+    try:
+        col = get_attendance_collection()
+        try:
+            col.insert_one(record)
+        except DuplicateKeyError:
+            already = True
+            record = col.find_one(
+                {"rollNumber": record["rollNumber"], "date": record["date"]}
+            )
+    except PyMongoError as e:
+        raise HTTPException(503, f"Database error: {e}")
+
+    print(f"[attendance] {student['rollNumber']} score={best:.3f} already={already}")
+    return {
+        "message": "Already marked today" if already else "Attendance marked",
+        "alreadyMarked": already,
+        "score": round(best, 4),
+        "student": public(student),
+        "attendance": _record(record),
+    }
+
+
+@router.get("")
+def list_attendance(
+    date: Optional[str] = Query(None, description="YYYY-MM-DD (IST)"),
+    roll: Optional[str] = Query(None),
+):
+    query = {}
+    if date:
+        query["date"] = date
+    if roll:
+        query["rollNumber"] = roll.strip().upper()
+    try:
+        docs = get_attendance_collection().find(query).sort("markedAt", -1).limit(500)
+        return [_record(d) for d in docs]
+    except PyMongoError as e:
+        raise HTTPException(503, f"Database error: {e}")

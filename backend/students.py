@@ -5,11 +5,13 @@ from datetime import datetime, timezone
 import certifi
 import numpy as np
 from bson import Binary
-from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
+from typing import Optional
+
+from fastapi import APIRouter, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 from PIL import Image, ImageOps
 from pymongo import ASCENDING, MongoClient
-from pymongo.errors import DuplicateKeyError, PyMongoError
+from pymongo.errors import DuplicateKeyError, OperationFailure, PyMongoError
 
 import face_engine
 
@@ -29,11 +31,63 @@ def get_collection():
         _client = MongoClient(
             uri, serverSelectionTimeoutMS=8000, tlsCAFile=certifi.where()
         )
-    col = _client[os.getenv("MONGODB_DB", "college")]["students"]
+    # students AND staff both live in the single "users" collection
+    col = _client[os.getenv("MONGODB_DB", "college")]["users"]
     if not _indexed:
-        col.create_index([("rollNumber", ASCENDING)], unique=True)
+        # students have NO username (they use rollNumber), so the unique index on
+        # username must only cover documents that have one (staff).
+        try:
+            col.drop_index("username_1")  # older non-partial version
+        except OperationFailure:
+            pass
+        col.create_index(
+            [("username", ASCENDING)],
+            unique=True,
+            name="username_unique_partial",
+            partialFilterExpression={"username": {"$type": "string"}},
+        )
+        # clean up students saved earlier with a duplicate username field
+        col.update_many(
+            {"role": "student", "username": {"$exists": True}}, {"$unset": {"username": ""}}
+        )
+        # unique roll number, but only for documents that have one (staff have none)
+        col.create_index(
+            [("rollNumber", ASCENDING)],
+            unique=True,
+            name="rollNumber_unique_partial",
+            partialFilterExpression={"rollNumber": {"$type": "string"}},
+        )
         _indexed = True
     return col
+
+
+# every student query is limited to role = "student" (the collection also holds staff)
+STUDENT = {"role": "student"}
+
+
+def migrate_legacy_students() -> int:
+    """One-time copy of documents from the old `students` collection into `users`.
+    Safe to run on every start: rolls already in `users` are skipped."""
+    users = get_collection()
+    legacy = users.database["students"]
+    if legacy.estimated_document_count() == 0:
+        return 0
+    have = {d["rollNumber"] for d in users.find(STUDENT, {"rollNumber": 1})}
+    rolls = [str(d["rollNumber"]).strip().upper()
+             for d in legacy.find({}, {"rollNumber": 1}) if d.get("rollNumber")]
+    missing = [r for r in rolls if r not in have]
+    moved = 0
+    for d in legacy.find({"rollNumber": {"$in": missing}}):
+        roll = str(d["rollNumber"]).strip().upper()
+        d.pop("_id", None)
+        d.pop("username", None)
+        d.update({"rollNumber": roll, "role": "student"})
+        try:
+            users.insert_one(d)
+            moved += 1
+        except DuplicateKeyError:
+            pass
+    return moved
 
 
 def compress_image(data: bytes) -> bytes:
@@ -54,6 +108,7 @@ def public(d: dict) -> dict:
         "name": d["name"],
         "technology": d["technology"],
         "branch": d["branch"],
+        "gender": d.get("gender"),
         "photoUrl": f"/students/{d['rollNumber']}/photo",
     }
 
@@ -67,6 +122,9 @@ def safe_embedding(image_bytes: bytes):
         return None
 
 
+GENDERS = {"male": "Male", "female": "Female", "other": "Other"}
+
+
 @router.post("")
 def add_student(
     rollNumber: str = Form(...),
@@ -74,34 +132,71 @@ def add_student(
     technology: str = Form(...),
     branch: str = Form(...),
     photo: UploadFile = File(...),
+    gender: Optional[str] = Form(None),
+    role: str = Form("student"),
+    password: Optional[str] = Form(None),
+    authorization: Optional[str] = Header(None),
 ):
+    """Register a person with a photo.
+
+    role/password/gender are optional so the mobile app (which sends only the
+    original fields) keeps working. Creating a staff account or setting a
+    password needs a staff login (Authorization: Bearer ...).
+    """
     roll = rollNumber.strip().upper()
     if not (roll and name.strip() and technology.strip() and branch.strip()):
         raise HTTPException(400, "All fields are required")
     if not (photo.content_type or "").startswith("image/"):
         raise HTTPException(400, "Profile pic must be an image")
 
+    role = (role or "student").strip().lower()
+    if role not in ("student", "staff"):
+        raise HTTPException(400, "Role must be student or staff")
+    gender_clean = None
+    if gender and gender.strip():
+        gender_clean = GENDERS.get(gender.strip().lower())
+        if not gender_clean:
+            raise HTTPException(400, "Gender must be Male, Female or Other")
+    password = password or None
+    if password is not None and len(password) < 6:
+        raise HTTPException(400, "Password must be at least 6 characters")
+
+    if role == "staff" or password:
+        from auth import hash_password, staff_from_header  # imported here: auth imports this module
+
+        staff_from_header(authorization)  # only logged-in staff may do this
+    if role == "staff" and not password:
+        raise HTTPException(400, "A password is required for a staff account")
+
     image_bytes = compress_image(photo.file.read())
     embedding = safe_embedding(image_bytes)
     doc = {
+        "role": role,
         "rollNumber": roll,
         "name": name.strip(),
         "technology": technology.strip(),
         "branch": branch.strip().upper(),
+        "gender": gender_clean,
         "photo": Binary(image_bytes),
         "photoType": "image/jpeg",
         "embedding": embedding,  # None when no face was found
         "createdAt": datetime.now(timezone.utc),
     }
+    if role == "staff":
+        doc["username"] = roll.lower()  # staff log in with a username; students use rollNumber
+    if password:
+        doc["passwordHash"] = hash_password(password)
     try:
         get_collection().insert_one(doc)
     except DuplicateKeyError:
-        raise HTTPException(409, f"Roll number {roll} already exists")
+        raise HTTPException(409, f"Roll number / username {roll} already exists")
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
     return {
-        "message": "Student saved",
+        "message": f"{role.title()} saved",
         "rollNumber": roll,
+        "role": role,
+        "loginCreated": bool(password),
         "faceDetected": embedding is not None,
     }
 
@@ -111,7 +206,7 @@ def list_students():
     try:
         docs = (
             get_collection()
-            .find({}, {"photo": 0, "embedding": 0})
+            .find(STUDENT, {"photo": 0, "embedding": 0, "passwordHash": 0})
             .sort("createdAt", -1)
             .limit(500)
         )
@@ -122,7 +217,7 @@ def list_students():
 
 def backfill_embeddings(col, limit: int = 50):
     """Compute embeddings for students saved before face matching existed."""
-    for d in col.find({"embedding": {"$exists": False}}, {"photo": 1}).limit(limit):
+    for d in col.find({**STUDENT, "embedding": {"$exists": False}}, {"photo": 1}).limit(limit):
         emb = safe_embedding(bytes(d["photo"]))
         col.update_one({"_id": d["_id"]}, {"$set": {"embedding": emb}})
 
@@ -179,7 +274,10 @@ def identify(
         col = get_collection()
         backfill_embeddings(col)
         docs = list(
-            col.find({"embedding": {"$exists": True, "$ne": None}}, {"photo": 0})
+            col.find(
+                {**STUDENT, "embedding": {"$exists": True, "$ne": None}},
+                {"photo": 0, "passwordHash": 0},
+            )
         )
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
@@ -233,7 +331,7 @@ def identify(
 def get_photo(roll: str):
     try:
         doc = get_collection().find_one(
-            {"rollNumber": roll.upper()}, {"photo": 1, "photoType": 1}
+            {**STUDENT, "rollNumber": roll.upper()}, {"photo": 1, "photoType": 1}
         )
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
@@ -249,7 +347,7 @@ def get_photo(roll: str):
 @router.delete("/{roll}")
 def delete_student(roll: str):
     try:
-        res = get_collection().delete_one({"rollNumber": roll.upper()})
+        res = get_collection().delete_one({**STUDENT, "rollNumber": roll.upper()})
     except PyMongoError as e:
         raise HTTPException(503, f"Database error: {e}")
     if res.deleted_count == 0:
