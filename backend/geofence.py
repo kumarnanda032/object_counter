@@ -3,8 +3,8 @@
 A student may only mark attendance when their GPS position is inside the
 allowed polygon (the building outline), plus a small tolerance for GPS error.
 
-The polygon below was traced from the satellite view of the building and is an
-ESTIMATE. Replace it with exact corner points: in Google Maps right-click each
+The polygon below was traced from the outline you drew on the in-app map and is
+an ESTIMATE (about +-3 m). Replace it with exact corner points: in Google Maps right-click each
 corner of the building and click the coordinates to copy them. Staff can also
 update it at runtime with  PUT /attendance/geofence  (stored in MongoDB, so no
 redeploy is needed).
@@ -18,10 +18,10 @@ DEFAULT_GEOFENCE = {
     "enabled": True,
     # corners in order around the building (clockwise or anti-clockwise)
     "polygon": [
-        {"lat": 17.087762, "lng": 82.068604},  # top-left
-        {"lat": 17.087753, "lng": 82.069162},  # top-right
-        {"lat": 17.087613, "lng": 82.069174},  # bottom-right
-        {"lat": 17.087622, "lng": 82.068602},  # bottom-left
+        {"lat": 17.087832, "lng": 82.068414},  # top-left
+        {"lat": 17.087850, "lng": 82.069169},  # top-right
+        {"lat": 17.087675, "lng": 82.069169},  # bottom-right
+        {"lat": 17.087675, "lng": 82.068429},  # bottom-left
     ],
     # allowed distance OUTSIDE the outline (walls, door, GPS drift)
     "bufferM": 10.0,
