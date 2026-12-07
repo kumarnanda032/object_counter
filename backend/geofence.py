@@ -23,12 +23,14 @@ DEFAULT_GEOFENCE = {
         {"lat": 17.087675, "lng": 82.069169},  # bottom-right
         {"lat": 17.087675, "lng": 82.068429},  # bottom-left
     ],
-    # allowed distance OUTSIDE the outline (walls, door, GPS drift)
-    "bufferM": 10.0,
-    # reject a GPS fix that is less accurate than this (metres)
-    "maxAccuracyM": 50.0,
-    # extra tolerance granted from the fix's own accuracy, capped at this
-    "accuracyBonusCapM": 20.0,
+    # allowed distance OUTSIDE the outline (walls, door, small GPS drift)
+    "bufferM": 5.0,
+    # reject a GPS fix that is less accurate than this (metres). The building is
+    # only ~19 m deep, so a fix worse than ~30 m cannot prove anyone is inside.
+    "maxAccuracyM": 30.0,
+    # extra tolerance granted from the fix's own accuracy (0 = none: a weak fix
+    # is rejected instead of being given extra room)
+    "accuracyBonusCapM": 0.0,
 }
 
 _SETTINGS_ID = "attendance_geofence"
